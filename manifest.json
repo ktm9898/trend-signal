@@ -1,0 +1,16 @@
+{
+  "name": "Trend Signal | 지수 추세추종 시그널",
+  "short_name": "Trend Signal",
+  "description": "코스피200·나스닥100·S&P500 지수 ETF 전용 돈치안 돌파 + ATR 추세추종 시그널 및 백테스트 시스템",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

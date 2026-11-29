@@ -1,0 +1,72 @@
+{
+  "QQQ": {
+    "name": "Invesco QQQ Trust (나스닥100 1X)",
+    "short": "나스닥100",
+    "market": "US",
+    "leverage": 1,
+    "filename": "QQQ.json",
+    "data_count": 6974,
+    "start_date": "1999-03-10",
+    "end_date": "2026-11-27"
+  },
+  "SPY": {
+    "name": "SPDR S&P 500 ETF (S&P500 1X)",
+    "short": "S&P500",
+    "market": "US",
+    "leverage": 1,
+    "filename": "SPY.json",
+    "data_count": 8516,
+    "start_date": "1993-01-29",
+    "end_date": "2026-11-27"
+  },
+  "069500.KS": {
+    "name": "KODEX 200 (코스피200 1X)",
+    "short": "코스피200",
+    "market": "KR",
+    "leverage": 1,
+    "filename": "069500_KS.json",
+    "data_count": 4317,
+    "start_date": "2007-01-29",
+    "end_date": "2026-11-27"
+  },
+  "QLD": {
+    "name": "ProShares Ultra QQQ (나스닥100 2X)",
+    "short": "나스닥 2X",
+    "market": "US",
+    "leverage": 2,
+    "filename": "QLD.json",
+    "data_count": 5142,
+    "start_date": "2006-06-21",
+    "end_date": "2026-11-27"
+  },
+  "SSO": {
+    "name": "ProShares Ultra S&P500 (S&P500 2X)",
+    "short": "S&P 2X",
+    "market": "US",
+    "leverage": 2,
+    "filename": "SSO.json",
+    "data_count": 5142,
+    "start_date": "2006-06-21",
+    "end_date": "2026-11-27"
+  },
+  "122630.KS": {
+    "name": "KODEX 레버리지 (코스피200 2X)",
+    "short": "코스피 2X",
+    "market": "KR",
+    "leverage": 2,
+    "filename": "122630_KS.json",
+    "data_count": 4095,
+    "start_date": "2010-02-22",
+    "end_date": "2026-11-27"
+  },
+  "SGOV": {
+    "name": "iShares 0-3M Treasury (초단기채 파킹)",
+    "short": "초단기채",
+    "market": "US",
+    "leverage": 0,
+    "filename": "SGOV.json",
+    "data_count": 1633,
+    "start_date": "2020-06-01",
+    "end_date": "2026-11-27"
+  }
+}

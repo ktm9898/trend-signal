@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trend Signal | 추세추종 백테스트 랩</title>
+
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script src="data_bundle.js"></script>
+  <script src="trend_engine.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --card-border: #e2e8f0;
+
+      --accent-teal: #0d9488;
+      --accent-teal-dark: #0f766e;
+      --accent-blue: #2563eb;
+      --accent-green: #059669;
+      --accent-red: #dc2626;
+      --accent-amber: #d97706;
+      --accent-purple: #7c3aed;
+
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+    }
+
+    html { scrollbar-gutter: stable; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+    }
+
+    body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-teal-dark));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-sub);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .nav-pill.active {
+      background: var(--accent-teal);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .card-title i { color: var(--accent-teal); }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--bg-base);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal-dark);
+      background: rgba(13, 148, 136, 0.06);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #fff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent-teal);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--accent-teal-dark); }
+    .btn-blue { background: var(--accent-blue); color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-outline { background: #fff; border-color: var(--card-border); color: var(--text-main); }
+    .btn-outline:hover { background: var(--bg-subtle); }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: -0.01em;
+    }
+
+    .field input,
+    .field select {
+      padding: 8px 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      width: 100%;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .seg-toggle button {
+      flex: 1;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .seg-toggle button.active {
+      background: #fff;
+      color: var(--accent-teal-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .asset-box {
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: var(--bg-base);
+      transition: all 0.15s;
+    }
+
+    .asset-box.enabled {
+      background: #fff;
+      border-color: rgba(13, 148, 136, 0.45);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .asset-box.disabled { opacity: 0.55; }
+
+    .asset-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .asset-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .asset-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-teal);
+    }
+
+    .asset-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .asset-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .lev-toggle {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      background: var(--bg-subtle);
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .lev-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--text-sub); margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-main); }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+
+    .text-pos { color: var(--accent-green) !important; }
+    .text-neg { color: var(--accent-red) !important; }
+    .text-teal { color: var(--accent-teal-dark) !important; }
+
+    .charts-2col {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    .chart-wrap { position: relative; height: 310px; width: 100%; }
+    .chart-wrap-tall { position: relative; height: 340px; width: 100%; }
+
+    .table-wrap { overflow-x: auto; max-height: 420px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      font-weight: 700;
+      text-align: right;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child, th.left, td.left { text-align: left; }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-exit { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; }
+    .badge-stop { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+    .badge-chan { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+
+    .slot-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px dashed var(--card-border);
+    }
+
+    .slot-bar select, .slot-bar input {
+      padding: 7px 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-teal-dark);
+      border-bottom-color: var(--accent-teal);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .charts-2col { grid-template-columns: 1fr; }
+      .assets-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 12px 12px 48px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html" class="brand">
+        <div class="logo-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        <div class="brand-text">
+          <h1>Trend Signal</h1>
+          <span>지수 전용 추세추종 백테스트 랩</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="nav-pill"><i class="fa-solid fa-gauge-high"></i> 실전 대시보드</a>
+        <a href="backtest.html" class="nav-pill active"><i class="fa-solid fa-flask"></i> 백테스트 랩</a>
+        <button class="nav-pill" onclick="openCloudModal()"><i class="fa-solid fa-cloud"></i> 클라우드 설정</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-sliders"></i> 전략 파라미터 & 지수별 설정</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="runSimulation()"><i class="fa-solid fa-play"></i> 백테스트 실행</button>
+          <button class="btn btn-blue" onclick="applyToLive()"><i class="fa-solid fa-rocket"></i> 실전 적용</button>
+        </div>
+      </div>
+
+      <div class="preset-bar" style="margin-bottom:14px;">
+        <div class="preset-chips" id="presetChips">
+          <button class="chip-btn" data-preset="turtle_weekly_55_20" onclick="loadPreset('turtle_weekly_55_20')">정통 터틀 주봉 (55/20)</button>
+          <button class="chip-btn active" data-preset="modern_weekly_custom" onclick="loadPreset('modern_weekly_custom')">지수별 차등 (미55/20·한40/15)</button>
+          <button class="chip-btn" data-preset="fast_weekly_40_15" onclick="loadPreset('fast_weekly_40_15')">모던 단축 주봉 (40/15)</button>
+          <button class="chip-btn" data-preset="turtle_daily_55_20" onclick="loadPreset('turtle_daily_55_20')">일봉 터틀 (55/20+200MA)</button>
+          <button class="chip-btn" data-preset="leveraged_weekly_2x" onclick="loadPreset('leveraged_weekly_2x')">공격형 2X 매핑</button>
+        </div>
+      </div>
+
+      <div class="config-grid">
+        <div class="field">
+          <label>차트 주기 (타임프레임)</label>
+          <div class="seg-toggle">
+            <button id="tfWeekly" class="active" onclick="setTimeframe('weekly')">주봉 (Weekly)</button>
+            <button id="tfDaily" onclick="setTimeframe('daily')">일봉 (Daily)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>백테스트 기간</label>
+          <select id="periodSelect" onchange="toggleCustomDates(); runSimulation()">
+            <option value="max" selected>전체 (ETF 상장 이후)</option>
+            <option value="15">최근 15년</option>
+            <option value="10">최근 10년</option>
+            <option value="5">최근 5년</option>
+            <option value="3">최근 3년</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </div>
+        <div class="field" id="customStartWrap" style="display:none;">
+          <label>시작일</label>
+          <input type="date" id="customStart" value="2010-01-01" onchange="runSimulation()">
+        </div>
+        <div class="field" id="customEndWrap" style="display:none;">
+          <label>종료일</label>
+          <input type="date" id="customEnd" onchange="runSimulation()">
+        </div>
+        <div class="field">
+          <label>초기 투자금 (만원)</label>
+          <input type="number" id="initialCapitalMan" value="10000" min="100" step="100" onchange="runSimulation()">
+        </div>
+        <div class="field">
+          <label>현금 파킹 연이율 (%)</label>
+          <input type="number" id="cashRate" value="3.0" min="0" max="10" step="0.5" onchange="runSimulation()">
+        </div>
+        <div class="field">
+          <label>매매 수수료·슬리피지 (%)</label>
+          <input type="number" id="feePct" value="0.1" min="0" max="1" step="0.05" onchange="runSimulation()">
+        </div>
+      </div>
+
+      <div class="assets-grid" id="assetsGrid"></div>
+
+      <div class="config-grid" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--card-border);">
+        <div class="field">
+          <label>ATR 산출 기간 (봉)</label>
+          <input type="number" id="atrPeriod" value="14" min="5" max="50" onchange="runSimulation()">
+        </div>
+        <div class="field">
+          <label>초기 손절 (× ATR)</label>
+          <input type="number" id="atrMult" value="2.0" min="0.5" max="5" step="0.5" onchange="runSimulation()">
+        </div>
+        <div class="field">
+          <label>돌파·이탈 판정 기준</label>
+          <select id="breakoutBasis" onchange="runSimulation()">
+            <option value="close" selected>종가 기준 (Close)</option>
+            <option value="high">고가/저가 기준 (High/Low)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>손절 체결 방식</label>
+          <select id="intradayStop" onchange="runSimulation()">
+            <option value="true" selected>장중 저가 터치 즉시</option>
+            <option value="false">봉 마감 종가 기준</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>샹들리에 추적 손절</label>
+          <select id="useChandelier" onchange="runSimulation()">
+            <option value="false">사용 안 함</option>
+            <option value="true" selected>사용 (고점 - N×ATR)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>샹들리에 배수 / 발동(%)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="chandelierMult" value="2.5" min="1" max="5" step="0.5" title="ATR 배수" onchange="runSimulation()">
+            <input type="number" id="chandelierActivatePct" value="15" min="0" max="100" step="5" title="발동 수익률 %" onchange="runSimulation()">
+          </div>
+        </div>
+        <div class="field">
+          <label>시장 국면 MA 필터</label>
+          <div style="display:flex; gap:6px;">
+            <select id="useMaFilter" style="width:52%;" onchange="runSimulation()">
+              <option value="false" selected>OFF</option>
+              <option value="true">ON</option>
+            </select>
+            <input type="number" id="maPeriod" value="40" min="10" max="300" style="width:48%;" title="이동평균 기간" onchange="runSimulation()">
+          </div>
+        </div>
+        <div class="field">
+          <label>포지션 사이징</label>
+          <div style="display:flex; gap:6px;">
+            <select id="sizingMode" style="width:62%;" onchange="runSimulation()">
+              <option value="fixed" selected>고정 슬롯</option>
+              <option value="atr_risk">ATR 역가중</option>
+            </select>
+            <input type="number" id="riskPct" value="2.0" min="0.5" max="5" step="0.5" style="width:38%;" title="1회 허용 손실 %" onchange="runSimulation()">
+          </div>
+        </div>
+      </div>
+
+      <div class="slot-bar">
+        <span style="font-size:12px; font-weight:700; color:var(--text-sub);"><i class="fa-solid fa-bookmark"></i> 전략 슬롯:</span>
+        <select id="slotSelect" onchange="onSlotChange()"></select>
+        <input type="text" id="slotName" placeholder="슬롯 이름" style="width:200px;">
+        <input type="text" id="slotMemo" placeholder="메모 (선택)" style="flex:1; min-width:160px;">
+        <button class="btn btn-outline" onclick="saveSlot()"><i class="fa-solid fa-floppy-disk"></i> 슬롯 저장</button>
+        <button class="btn btn-outline" onclick="loadSlotsFromCloud()"><i class="fa-solid fa-rotate"></i> 불러오기</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">최종 자산</div><div class="kpi-value" id="kpiFinal">-</div><div class="kpi-sub" id="kpiPeriod">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">연평균 수익률 (CAGR)</div><div class="kpi-value text-teal" id="kpiCagr">-</div><div class="kpi-sub" id="kpiTotalRet">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">최대 낙폭 (MDD)</div><div class="kpi-value text-neg" id="kpiMdd">-</div><div class="kpi-sub" id="kpiCalmar">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">샤프 비율 (Sharpe)</div><div class="kpi-value" id="kpiSharpe">-</div><div class="kpi-sub" id="kpiExposure">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">승률 / 손익비 (PF)</div><div class="kpi-value" id="kpiWinRate">-</div><div class="kpi-sub" id="kpiAvgWinLoss">-</div></div>
+      <div class="kpi-card"><div class="kpi-label">총 매매 횟수</div><div class="kpi-value" id="kpiTrades">-</div><div class="kpi-sub" id="kpiExitBreakdown">-</div></div>
+    </section>
+
+    <section class="charts-2col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-chart-line"></i> 누적 자산 성장 곡선 (전략 vs 벤치마크)</div>
+          <div class="seg-toggle">
+            <button id="scaleLinear" class="active" onclick="setScale('linear')">선형</button>
+            <button id="scaleLog" onclick="setScale('logarithmic')">로그</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="equityChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-shield-halved"></i> 최대 낙폭 (Drawdown) 방어 비교</div>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:600;">전략 vs 동일비중 단순보유</span>
+        </div>
+        <div class="chart-wrap"><canvas id="ddChart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-scale-balanced"></i> 벤치마크 성과 비교</div>
+        <span style="font-size:12px; color:var(--text-sub);" id="benchRangeNote"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">구분</th>
+              <th>최종 자산</th>
+              <th>누적 수익률</th>
+              <th>연평균 (CAGR)</th>
+              <th>최대 낙폭 (MDD)</th>
+              <th>수익/낙폭 비 (Calmar)</th>
+            </tr>
+          </thead>
+          <tbody id="benchTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-wave-square"></i> 지수별 돈치안 채널 & 매수·청산 타점</div>
+        <div class="preset-chips" id="channelAssetTabs"></div>
+      </div>
+      <div class="chart-wrap-tall"><canvas id="channelChart"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabTradesBtn" onclick="switchBottomTab('trades')"><i class="fa-solid fa-list-check"></i> 매매 내역 (Trade Log)</button>
+        <button class="tab-btn" id="tabPricesBtn" onclick="switchBottomTab('prices')"><i class="fa-solid fa-table"></i> ETF 시세 조회 (OHLCV)</button>
+      </div>
+
+      <div id="panelTrades">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">지수 (매매ETF)</th>
+                <th>진입일</th>
+                <th>청산일</th>
+                <th>진입가</th>
+                <th>청산가</th>
+                <th>수익률</th>
+                <th>청산 사유</th>
+              </tr>
+            </thead>
+            <tbody id="tradesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panelPrices" style="display:none;">
+        <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap;">
+          <select id="priceViewerTicker" onchange="renderPriceViewer()" style="padding:6px 10px; border:1px solid var(--card-border); border-radius:8px; font-size:12.5px; font-weight:600;"></select>
+          <select id="priceViewerCount" onchange="renderPriceViewer()" style="padding:6px 10px; border:1px solid var(--card-border); border-radius:8px; font-size:12.5px; font-weight:600;">
+            <option value="60" selected>최근 60봉</option>
+            <option value="150">최근 150봉</option>
+            <option value="300">최근 300봉</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">날짜</th>
+                <th>시가 (Open)</th>
+                <th>고가 (High)</th>
+                <th>저가 (Low)</th>
+                <th>종가 (Close)</th>
+                <th>거래량</th>
+              </tr>
+            </thead>
+            <tbody id="priceViewerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:800;"><i class="fa-solid fa-cloud" style="color:var(--accent-teal);"></i> 구글 시트 클라우드 연동</h3>
+        <button class="btn btn-outline" style="padding:4px 9px;" onclick="closeCloudModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>GAS 웹앱 URL (배포 URL)</label>
+        <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>보안 PIN (선택, 미설정 시 빈칸)</label>
+        <input type="password" id="gasPinInput" placeholder="선택 입력">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-outline" onclick="closeCloudModal()">닫기</button>
+        <button class="btn btn-primary" onclick="saveCloudConfig()">저장 및 동기화</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LS_ACTIVE_KEY = "TREND_ACTIVE_STRATEGY_V1";
+    const LS_SLOTS_KEY = "TREND_STRATEGY_SLOTS_V1";
+    const LS_GAS_URL = "TREND_GAS_URL";
+    const LS_GAS_PIN = "TREND_GAS_PIN";
+
+    let currentConfig = TrendEngine.getDefaultConfig();
+    let currentScale = "linear";
+    let lastResult = null;
+    let activeChannelTicker = "QQQ";
+    let slotsCache = {};
+
+    let equityChartInst = null;
+    let ddChartInst = null;
+    let channelChartInst = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function fmtMoney(v) {
+      if (v >= 1e8) return (v / 1e8).toFixed(2) + "억";
+      return Math.round(v / 10000).toLocaleString() + "만";
+    }
+
+    function fmtPct(v, showPlus = true) {
+      const sign = showPlus && v > 0 ? "+" : "";
+      return sign + Number(v).toFixed(2) + "%";
+    }
+
+    function fmtPrice(v, market) {
+      if (v == null || isNaN(v)) return "-";
+      return market === "KR" ? Math.round(v).toLocaleString() + "원" : "$" + Number(v).toFixed(2);
+    }
+
+    function renderAssetCards() {
+      const grid = document.getElementById("assetsGrid");
+      const unit = currentConfig.timeframe === "weekly" ? "주" : "일";
+      grid.innerHTML = TrendEngine.CORE_ASSETS.map((m) => {
+        const ac = currentConfig.assets[m.ticker] || { enabled: false, weight: 0, entryN: 55, exitM: 20, use2x: false };
+        const keySafe = m.ticker.replace(".", "_");
+        return `
+          <div class="asset-box ${ac.enabled ? "enabled" : "disabled"}" id="box_${keySafe}">
+            <div class="asset-box-head">
+              <label class="asset-check">
+                <input type="checkbox" ${ac.enabled ? "checked" : ""} onchange="updateAssetField('${m.ticker}','enabled',this.checked)">
+                <span style="color:${m.color};">●</span> ${m.name}
+              </label>
+              <span class="asset-sub">${ac.use2x ? m.etf2xName : m.etfName}</span>
+            </div>
+            <div class="asset-inputs">
+              <div class="field">
+                <label>비중 (%)</label>
+                <input type="number" value="${ac.weight}" min="0" max="100" step="5" onchange="updateAssetField('${m.ticker}','weight',Number(this.value))">
+              </div>
+              <div class="field">
+                <label>돌파 (${unit})</label>
+                <input type="number" value="${ac.entryN}" min="5" max="200" onchange="updateAssetField('${m.ticker}','entryN',Number(this.value))">
+              </div>
+              <div class="field">
+                <label>이탈 (${unit})</label>
+                <input type="number" value="${ac.exitM}" min="3" max="100" onchange="updateAssetField('${m.ticker}','exitM',Number(this.value))">
+              </div>
+            </div>
+            <div class="lev-toggle">
+              <label>
+                <input type="checkbox" ${ac.use2x ? "checked" : ""} onchange="updateAssetField('${m.ticker}','use2x',this.checked)">
+                1X 시그널 → 2X 매매 (${m.pair2x})
+              </label>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateAssetField(ticker, field, val) {
+      if (!currentConfig.assets[ticker]) {
+        currentConfig.assets[ticker] = { enabled: false, weight: 0, entryN: 55, exitM: 20, use2x: false };
+      }
+      currentConfig.assets[ticker][field] = val;
+      if (field === "enabled" && val && currentConfig.assets[ticker].weight <= 0) {
+        currentConfig.assets[ticker].weight = 30;
+      }
+      renderAssetCards();
+      runSimulation();
+    }
+
+    function setTimeframe(tf) {
+      currentConfig.timeframe = tf;
+      document.getElementById("tfWeekly").classList.toggle("active", tf === "weekly");
+      document.getElementById("tfDaily").classList.toggle("active", tf === "daily");
+      const maEl = document.getElementById("maPeriod");
+      if (tf === "weekly" && Number(maEl.value) === 200) maEl.value = 40;
+      if (tf === "daily" && Number(maEl.value) === 40) maEl.value = 200;
+      renderAssetCards();
+      runSimulation();
+      renderPriceViewer();
+    }
+
+    function syncFormFromConfig(cfg) {
+      currentConfig = JSON.parse(JSON.stringify(cfg));
+      document.getElementById("tfWeekly").classList.toggle("active", cfg.timeframe === "weekly");
+      document.getElementById("tfDaily").classList.toggle("active", cfg.timeframe === "daily");
+      document.getElementById("initialCapitalMan").value = Math.round((cfg.initialCapital || 100000000) / 10000);
+      document.getElementById("cashRate").value = cfg.cashRate ?? 3.0;
+      document.getElementById("feePct").value = cfg.feePct ?? 0.1;
+      document.getElementById("atrPeriod").value = cfg.atrPeriod ?? 14;
+      document.getElementById("atrMult").value = cfg.atrMult ?? 2.0;
+      document.getElementById("breakoutBasis").value = cfg.breakoutBasis || "close";
+      document.getElementById("intradayStop").value = String(cfg.intradayStop !== false);
+      document.getElementById("useChandelier").value = String(!!cfg.useChandelier);
+      document.getElementById("chandelierMult").value = cfg.chandelierMult ?? 2.5;
+      document.getElementById("chandelierActivatePct").value = cfg.chandelierActivatePct ?? 15;
+      document.getElementById("useMaFilter").value = String(!!cfg.useMaFilter);
+      document.getElementById("maPeriod").value = cfg.maPeriod ?? (cfg.timeframe === "weekly" ? 40 : 200);
+      document.getElementById("sizingMode").value = cfg.sizingMode || "fixed";
+      document.getElementById("riskPct").value = cfg.riskPct ?? 2.0;
+      renderAssetCards();
+    }
+
+    function readFormIntoConfig() {
+      currentConfig.initialCapital = Math.max(100, Number(document.getElementById("initialCapitalMan").value) || 10000) * 10000;
+      currentConfig.cashRate = Number(document.getElementById("cashRate").value) || 0;
+      currentConfig.feePct = Number(document.getElementById("feePct").value) || 0;
+      currentConfig.atrPeriod = Number(document.getElementById("atrPeriod").value) || 14;
+      currentConfig.atrMult = Number(document.getElementById("atrMult").value) || 2.0;
+      currentConfig.breakoutBasis = document.getElementById("breakoutBasis").value;
+      currentConfig.intradayStop = document.getElementById("intradayStop").value === "true";
+      currentConfig.useChandelier = document.getElementById("useChandelier").value === "true";
+      currentConfig.chandelierMult = Number(document.getElementById("chandelierMult").value) || 2.5;
+      currentConfig.chandelierActivatePct = Number(document.getElementById("chandelierActivatePct").value) || 0;
+      currentConfig.useMaFilter = document.getElementById("useMaFilter").value === "true";
+      currentConfig.maPeriod = Number(document.getElementById("maPeriod").value) || 40;
+      currentConfig.sizingMode = document.getElementById("sizingMode").value;
+      currentConfig.riskPct = Number(document.getElementById("riskPct").value) || 2.0;
+      return currentConfig;
+    }
+
+    function loadPreset(presetKey) {
+      const p = TrendEngine.STRATEGY_PRESETS[presetKey];
+      if (!p) return;
+      document.querySelectorAll("#presetChips .chip-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === presetKey);
+      });
+      syncFormFromConfig(p);
+      document.getElementById("slotName").value = p.name;
+      document.getElementById("slotMemo").value = p.memo;
+      runSimulation();
+    }
+
+    function toggleCustomDates() {
+      const isCustom = document.getElementById("periodSelect").value === "custom";
+      document.getElementById("customStartWrap").style.display = isCustom ? "flex" : "none";
+      document.getElementById("customEndWrap").style.display = isCustom ? "flex" : "none";
+    }
+
+    function getPeriodOpt() {
+      const val = document.getElementById("periodSelect").value;
+      if (val === "custom") {
+        return {
+          mode: "custom",
+          startDate: document.getElementById("customStart").value,
+          endDate: document.getElementById("customEnd").value,
+        };
+      }
+      if (val === "max") return { mode: "max", years: 0 };
+      return { mode: "years", years: Number(val) };
+    }
+
+    function setScale(sc) {
+      currentScale = sc;
+      document.getElementById("scaleLinear").classList.toggle("active", sc === "linear");
+      document.getElementById("scaleLog").classList.toggle("active", sc === "logarithmic");
+      if (lastResult) renderEquityChart(lastResult);
+    }
+
+    function runSimulation() {
+      if (!window.TREND_ETF_DATA) {
+        showToast("data_bundle.js 데이터가 로드되지 않았습니다.");
+        return;
+      }
+      const cfg = readFormIntoConfig();
+      const res = TrendEngine.runPortfolioBacktest(window.TREND_ETF_DATA, cfg, getPeriodOpt());
+      if (res.error) {
+        showToast(res.error);
+        return;
+      }
+      lastResult = res;
+      renderKpis(res);
+      renderEquityChart(res);
+      renderDrawdownChart(res);
+      renderBenchTable(res);
+      renderChannelTabs(res);
+      renderTradesTable(res);
+    }
+
+    function renderKpis(res) {
+      document.getElementById("kpiFinal").textContent = fmtMoney(res.finalValue);
+      document.getElementById("kpiPeriod").textContent = `${res.startDate} ~ ${res.endDate} (${res.years.toFixed(1)}년)`;
+
+      const cagrEl = document.getElementById("kpiCagr");
+      cagrEl.textContent = fmtPct(res.cagr);
+      cagrEl.className = "kpi-value " + (res.cagr >= 0 ? "text-teal" : "text-neg");
+      document.getElementById("kpiTotalRet").textContent = `누적 ${fmtPct(res.totalReturnPct)}`;
+
+      document.getElementById("kpiMdd").textContent = fmtPct(res.mdd, false);
+      document.getElementById("kpiCalmar").textContent = `Calmar ${res.calmar.toFixed(2)}`;
+
+      document.getElementById("kpiSharpe").textContent = res.sharpe.toFixed(2);
+      document.getElementById("kpiExposure").textContent = `주식노출 ${res.avgInvestedPct.toFixed(0)}% · 현금 ${(100 - res.avgInvestedPct).toFixed(0)}%`;
+
+      document.getElementById("kpiWinRate").textContent = `${res.winRate.toFixed(1)}% / ${res.profitFactor.toFixed(2)}`;
+      document.getElementById("kpiAvgWinLoss").textContent = `평균익절 ${fmtPct(res.avgWinPct)} · 손절 ${fmtPct(res.avgLossPct, false)}`;
+
+      document.getElementById("kpiTrades").textContent = `${res.totalTrades}회`;
+      const ex = res.exitReasonCounts;
+      document.getElementById("kpiExitBreakdown").textContent = `이탈 ${ex.EXIT || 0} · 2ATR ${ex.STOP || 0} · 샹들 ${ex.CHANDELIER || 0}`;
+    }
+
+    function downsampleIndices(len, maxPoints = 320) {
+      if (len <= maxPoints) return Array.from({ length: len }, (_, i) => i);
+      const step = (len - 1) / (maxPoints - 1);
+      const idxs = [];
+      for (let i = 0; i < maxPoints; i++) idxs.push(Math.round(i * step));
+      return idxs;
+    }
+
+    function renderEquityChart(res) {
+      const idxs = downsampleIndices(res.equityCurve.length, 320);
+      const labels = idxs.map((i) => res.equityCurve[i].date);
+      const strat = idxs.map((i) => Math.round(res.equityCurve[i].value / 10000));
+      const selBH = idxs.map((i) => Math.round(res.benchCurves.selectedBH[i] / 10000));
+      const qqq = idxs.map((i) => Math.round(res.benchCurves.QQQ[i] / 10000));
+      const spy = idxs.map((i) => Math.round(res.benchCurves.SPY[i] / 10000));
+
+      const ctx = document.getElementById("equityChart").getContext("2d");
+      if (equityChartInst) equityChartInst.destroy();
+      equityChartInst = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "추세추종 전략 (만원)", data: strat, borderColor: "#0d9488", backgroundColor: "rgba(13,148,136,0.08)", borderWidth: 2.5, fill: true, pointRadius: 0, tension: 0.1 },
+            { label: "선택지수 단순보유", data: selBH, borderColor: "#64748b", borderDash: [5, 4], borderWidth: 1.8, fill: false, pointRadius: 0, tension: 0.1 },
+            { label: "QQQ 단순보유", data: qqq, borderColor: "rgba(37,99,235,0.55)", borderWidth: 1.3, fill: false, pointRadius: 0, hidden: true },
+            { label: "SPY 단순보유", data: spy, borderColor: "rgba(217,119,6,0.6)", borderWidth: 1.3, fill: false, pointRadius: 0, hidden: true },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${Number(c.parsed.y).toLocaleString()}만원`,
+              },
+            },
+          },
+          scales: {
+            x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } },
+            y: {
+              type: currentScale,
+              ticks: { font: { size: 10 }, callback: (v) => Number(v).toLocaleString() + "만" },
+              grid: { color: "#f1f5f9" },
+            },
+          },
+        },
+      });
+    }
+
+    function renderDrawdownChart(res) {
+      const idxs = downsampleIndices(res.drawdownCurve.length, 320);
+      const labels = idxs.map((i) => res.drawdownCurve[i].date);
+      const stratDD = idxs.map((i) => Number(res.drawdownCurve[i].dd.toFixed(2)));
+
+      let pk = res.benchCurves.selectedBH[0];
+      const bhAllDD = res.benchCurves.selectedBH.map((v) => {
+        if (v > pk) pk = v;
+        return Number((((v / pk) - 1) * 100).toFixed(2));
+      });
+      const bhDD = idxs.map((i) => bhAllDD[i]);
+
+      const ctx = document.getElementById("ddChart").getContext("2d");
+      if (ddChartInst) ddChartInst.destroy();
+      ddChartInst = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "추세추종 전략 MDD (%)", data: stratDD, borderColor: "#0d9488", backgroundColor: "rgba(13,148,136,0.16)", borderWidth: 2, fill: true, pointRadius: 0 },
+            { label: "선택지수 단순보유 MDD (%)", data: bhDD, borderColor: "rgba(220,38,38,0.65)", backgroundColor: "rgba(220,38,38,0.06)", borderWidth: 1.4, fill: true, pointRadius: 0 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "top", labels: { boxWidth: 12, font: { size: 11, weight: "600" } } } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 7, font: { size: 10 } }, grid: { display: false } },
+            y: { max: 0, ticks: { font: { size: 10 }, callback: (v) => v + "%" }, grid: { color: "#f1f5f9" } },
+          },
+        },
+      });
+    }
+
+    function renderBenchTable(res) {
+      document.getElementById("benchRangeNote").textContent = `${res.startDate} ~ ${res.endDate} 동일 기간 비교`;
+      const rows = [
+        { name: "추세추종 전략 (현재 설정)", fv: res.finalValue, tr: res.totalReturnPct, cagr: res.cagr, mdd: res.mdd, highlight: true },
+        { name: "선택 지수 동일비중 단순보유 (B&H)", fv: res.benchStats.selectedBH.finalValue, tr: res.benchStats.selectedBH.totalReturnPct, cagr: res.benchStats.selectedBH.cagr, mdd: res.benchStats.selectedBH.mdd },
+        { name: "나스닥 100 (QQQ) 단순보유", fv: res.benchStats.QQQ.finalValue, tr: res.benchStats.QQQ.totalReturnPct, cagr: res.benchStats.QQQ.cagr, mdd: res.benchStats.QQQ.mdd },
+        { name: "S&P 500 (SPY) 단순보유", fv: res.benchStats.SPY.finalValue, tr: res.benchStats.SPY.totalReturnPct, cagr: res.benchStats.SPY.cagr, mdd: res.benchStats.SPY.mdd },
+        { name: "코스피 200 (KODEX 200) 단순보유", fv: res.benchStats["069500.KS"].finalValue, tr: res.benchStats["069500.KS"].totalReturnPct, cagr: res.benchStats["069500.KS"].cagr, mdd: res.benchStats["069500.KS"].mdd },
+      ];
+      document.getElementById("benchTableBody").innerHTML = rows.map((r) => {
+        const calmar = Math.abs(r.mdd) > 0.01 ? r.cagr / Math.abs(r.mdd) : 0;
+        return `
+          <tr style="${r.highlight ? "background:rgba(13,148,136,0.06); font-weight:700;" : ""}">
+            <td class="left" style="font-weight:${r.highlight ? 800 : 600};">${r.name}</td>
+            <td>${fmtMoney(r.fv)}</td>
+            <td class="${r.tr >= 0 ? "text-pos" : "text-neg"}">${fmtPct(r.tr)}</td>
+            <td class="${r.cagr >= 0 ? "text-teal" : "text-neg"}">${fmtPct(r.cagr)}</td>
+            <td class="text-neg">${fmtPct(r.mdd, false)}</td>
+            <td>${calmar.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderChannelTabs(res) {
+      const keys = Object.keys(res.assetCharts);
+      if (!keys.includes(activeChannelTicker)) activeChannelTicker = keys[0];
+      const wrap = document.getElementById("channelAssetTabs");
+      wrap.innerHTML = keys.map((t) => {
+        const m = res.assetCharts[t].meta;
+        return `<button class="chip-btn ${t === activeChannelTicker ? "active" : ""}" onclick="selectChannelAsset('${t}')">${m.name} (${t})</button>`;
+      }).join("");
+      renderChannelChart(res, activeChannelTicker);
+    }
+
+    function selectChannelAsset(ticker) {
+      activeChannelTicker = ticker;
+      if (lastResult) renderChannelTabs(lastResult);
+    }
+
+    function renderChannelChart(res, ticker) {
+      const item = res.assetCharts[ticker];
+      if (!item || !item.states.length) return;
+      const states = item.states;
+      const step = states.length > 500 ? Math.ceil(states.length / 500) : 1;
+      const filtered = [];
+      for (let i = 0; i < states.length; i++) {
+        if (i % step === 0 || i === states.length - 1 || states[i].action) {
+          filtered.push(states[i]);
+        }
+      }
+
+      const labels = filtered.map((s) => s.date);
+      const closes = filtered.map((s) => s.close);
+      const upper = filtered.map((s) => s.donchianHigh);
+      const lower = filtered.map((s) => s.donchianLow);
+      const buyPts = filtered.map((s) => (s.action === "BUY" ? s.close : null));
+      const exitPts = filtered.map((s) => (s.action === "EXIT" || s.action === "CHANDELIER" ? s.execPrice : null));
+      const stopPts = filtered.map((s) => (s.action === "STOP" ? s.execPrice : null));
+
+      const ctx = document.getElementById("channelChart").getContext("2d");
+      if (channelChartInst) channelChartInst.destroy();
+      channelChartInst = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: `${item.meta.name} 종가`, data: closes, borderColor: "#0f172a", borderWidth: 1.8, pointRadius: 0, tension: 0.05 },
+            { label: "돈치안 상단 (돌파선)", data: upper, borderColor: "rgba(5,150,105,0.55)", borderDash: [4, 3], borderWidth: 1.2, pointRadius: 0 },
+            { label: "돈치안 하단 (이탈선)", data: lower, borderColor: "rgba(220,38,38,0.45)", borderDash: [4, 3], borderWidth: 1.2, pointRadius: 0 },
+            { label: "매수 돌파 (BUY)", data: buyPts, borderColor: "#059669", backgroundColor: "#059669", pointStyle: "triangle", pointRadius: 7, showLine: false },
+            { label: "추세 청산 (EXIT/샹들)", data: exitPts, borderColor: "#2563eb", backgroundColor: "#2563eb", pointStyle: "circle", pointRadius: 6, showLine: false },
+            { label: "2ATR 손절 (STOP)", data: stopPts, borderColor: "#dc2626", backgroundColor: "#dc2626", pointStyle: "crossRot", pointRadius: 7, borderWidth: 2.2, showLine: false },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { position: "top", labels: { boxWidth: 11, font: { size: 11, weight: "600" } } } },
+          scales: {
+            x: { ticks: { maxTicksLimit: 9, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { font: { size: 10 } }, grid: { color: "#f1f5f9" } },
+          },
+        },
+      });
+    }
+
+    function renderTradesTable(res) {
+      const body = document.getElementById("tradesTableBody");
+      const list = [...res.trades].reverse();
+      if (list.length === 0) {
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">완료된 매매 내역이 없습니다.</td></tr>`;
+        return;
+      }
+      body.innerHTML = list.map((tr) => {
+        const market = tr.ticker.endsWith(".KS") ? "KR" : "US";
+        const badgeCls = tr.reason === "STOP" ? "badge-stop" : (tr.reason === "CHANDELIER" ? "badge-chan" : "badge-exit");
+        const reasonLbl = tr.reason === "STOP" ? "2ATR 손절" : (tr.reason === "CHANDELIER" ? "샹들리에" : "신저가 이탈");
+        return `
+          <tr>
+            <td class="left" style="font-weight:700;">${tr.name} <span style="color:var(--text-muted); font-size:11px;">(${tr.execTicker})</span></td>
+            <td>${tr.entryDate}</td>
+            <td>${tr.exitDate}</td>
+            <td>${fmtPrice(tr.entryPrice, market)}</td>
+            <td>${fmtPrice(tr.exitPrice, market)}</td>
+            <td class="${tr.returnPct >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtPct(tr.returnPct)}</td>
+            <td><span class="badge ${badgeCls}">${reasonLbl}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function switchBottomTab(tab) {
+      document.getElementById("tabTradesBtn").classList.toggle("active", tab === "trades");
+      document.getElementById("tabPricesBtn").classList.toggle("active", tab === "prices");
+      document.getElementById("panelTrades").style.display = tab === "trades" ? "block" : "none";
+      document.getElementById("panelPrices").style.display = tab === "prices" ? "block" : "none";
+      if (tab === "prices") renderPriceViewer();
+    }
+
+    function initPriceViewerDropdown() {
+      const sel = document.getElementById("priceViewerTicker");
+      if (!window.TREND_ETF_DATA) return;
+      sel.innerHTML = Object.keys(window.TREND_ETF_DATA).map((t) => {
+        const d = window.TREND_ETF_DATA[t];
+        return `<option value="${t}">${d.name} (${t})</option>`;
+      }).join("");
+    }
+
+    function renderPriceViewer() {
+      if (!window.TREND_ETF_DATA) return;
+      const ticker = document.getElementById("priceViewerTicker").value || "QQQ";
+      const count = Number(document.getElementById("priceViewerCount").value) || 60;
+      const raw = window.TREND_ETF_DATA[ticker];
+      if (!raw) return;
+      const bars = TrendEngine.getBarsForTimeframe(raw, currentConfig.timeframe);
+      const market = raw.market || "US";
+      const rows = bars.slice(-count).reverse();
+      document.getElementById("priceViewerBody").innerHTML = rows.map((b) => `
+        <tr>
+          <td class="left" style="font-weight:600;">${b.date}</td>
+          <td>${fmtPrice(b.open, market)}</td>
+          <td>${fmtPrice(b.high, market)}</td>
+          <td>${fmtPrice(b.low, market)}</td>
+          <td style="font-weight:700;">${fmtPrice(b.close, market)}</td>
+          <td>${(b.volume || 0).toLocaleString()}</td>
+        </tr>
+      `).join("");
+    }
+
+    function initSlotDropdown() {
+      const saved = localStorage.getItem(LS_SLOTS_KEY);
+      slotsCache = saved ? JSON.parse(saved) : {};
+      const sel = document.getElementById("slotSelect");
+      sel.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const s = slotsCache[i];
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = s ? `슬롯 ${i}: ${s.name}` : `슬롯 ${i} (비어있음)`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function onSlotChange() {
+      const id = document.getElementById("slotSelect").value;
+      const s = slotsCache[id];
+      if (s && s.config) {
+        syncFormFromConfig(s.config);
+        document.getElementById("slotName").value = s.name || "";
+        document.getElementById("slotMemo").value = s.memo || "";
+        runSimulation();
+        showToast(`슬롯 ${id} (${s.name})을 불러왔습니다.`);
+      }
+    }
+
+    async function saveSlot() {
+      const id = Number(document.getElementById("slotSelect").value) || 1;
+      const name = document.getElementById("slotName").value.trim() || `전략 슬롯 ${id}`;
+      const memo = document.getElementById("slotMemo").value.trim();
+      const cfg = readFormIntoConfig();
+
+      slotsCache[id] = { slotId: id, name, memo, config: cfg, updatedAt: new Date().toISOString() };
+      localStorage.setItem(LS_SLOTS_KEY, JSON.stringify(slotsCache));
+      initSlotDropdown();
+      document.getElementById("slotSelect").value = id;
+
+      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "save_slot",
+              pin: localStorage.getItem(LS_GAS_PIN) || "",
+              slotId: id,
+              isActive: false,
+              name,
+              memo,
+              config: cfg,
+            }),
+          });
+          showToast(`슬롯 ${id} 로컬 + 구글 시트 저장 완료!`);
+        } catch (e) {
+          showToast(`슬롯 ${id} 로컬 저장 완료 (클라우드 통신 실패)`);
+        }
+      } else {
+        showToast(`슬롯 ${id} 로컬 저장 완료!`);
+      }
+    }
+
+    async function applyToLive() {
+      const cfg = readFormIntoConfig();
+      const name = document.getElementById("slotName").value.trim() || "실전 추세추종 전략";
+      const memo = document.getElementById("slotMemo").value.trim();
+      const payload = { name, memo, config: cfg, updatedAt: new Date().toISOString() };
+      localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(payload));
+
+      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      if (gasUrl) {
+        try {
+          const id = Number(document.getElementById("slotSelect").value) || 1;
+          await fetch(gasUrl, {
+            method: "POST",
+            body: JSON.stringify({
+              action: "save_slot",
+              pin: localStorage.getItem(LS_GAS_PIN) || "",
+              slotId: id,
+              isActive: true,
+              name,
+              memo,
+              config: cfg,
+            }),
+          });
+          showToast("실전 대시보드 + 구글 시트에 전략을 적용했습니다!");
+          return;
+        } catch (e) {}
+      }
+      showToast("실전 대시보드(index.html)에 전략이 적용되었습니다!");
+    }
+
+    async function loadSlotsFromCloud() {
+      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      if (!gasUrl) {
+        openCloudModal();
+        return;
+      }
+      try {
+        const resp = await fetch(`${gasUrl}?action=get_slots`);
+        const json = await resp.json();
+        if (json.status === "ok" && Array.isArray(json.slots)) {
+          json.slots.forEach((s) => {
+            slotsCache[s.slotId] = s;
+            if (s.isActive && s.config) {
+              localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(s));
+            }
+          });
+          localStorage.setItem(LS_SLOTS_KEY, JSON.stringify(slotsCache));
+          initSlotDropdown();
+          showToast(`구글 시트에서 ${json.slots.length}개 슬롯을 동기화했습니다.`);
+        }
+      } catch (e) {
+        showToast("구글 시트 동기화 실패: URL을 확인해 주세요.");
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById("gasUrlInput").value = localStorage.getItem(LS_GAS_URL) || "";
+      document.getElementById("gasPinInput").value = localStorage.getItem(LS_GAS_PIN) || "";
+      document.getElementById("cloudModal").classList.add("open");
+    }
+
+    function closeCloudModal() {
+      document.getElementById("cloudModal").classList.remove("open");
+    }
+
+    function saveCloudConfig() {
+      localStorage.setItem(LS_GAS_URL, document.getElementById("gasUrlInput").value.trim());
+      localStorage.setItem(LS_GAS_PIN, document.getElementById("gasPinInput").value.trim());
+      closeCloudModal();
+      loadSlotsFromCloud();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initPriceViewerDropdown();
+      initSlotDropdown();
+      const savedActive = localStorage.getItem(LS_ACTIVE_KEY);
+      if (savedActive) {
+        try {
+          const parsed = JSON.parse(savedActive);
+          if (parsed && parsed.config) {
+            syncFormFromConfig(parsed.config);
+            document.getElementById("slotName").value = parsed.name || "";
+            document.getElementById("slotMemo").value = parsed.memo || "";
+          }
+        } catch (e) {}
+      } else {
+        loadPreset("modern_weekly_custom");
+        return;
+      }
+      runSimulation();
+    });
+  </script>
+</body>
+
+</html>
