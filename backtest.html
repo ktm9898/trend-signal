@@ -41,7 +41,7 @@
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
-    html { scrollbar-gutter: stable; overflow-x: hidden; }
+    html { scrollbar-gutter: stable; overflow-x: hidden; overscroll-behavior-y: contain; }
     * {
       box-sizing: border-box;
       margin: 0;
@@ -55,6 +55,7 @@
       line-height: 1.5;
       min-height: 100vh;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -517,6 +518,7 @@
       .chart-tab { padding: 6px 9px; font-size: 12px; }
       .chart-tab .chart-tab-text { display: none; }
       .chart-wrap { height: 250px; }
+      .table-wrap { max-height: none; overflow-y: visible; }
       th, td { padding: 7px 8px; font-size: 11.5px; }
     }
   </style>
