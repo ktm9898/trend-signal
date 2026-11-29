@@ -40,7 +40,6 @@
       --text-muted: #94a3b8;
 
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.07);
     }
 
     html { scrollbar-gutter: stable; overflow-x: hidden; }
@@ -164,39 +163,54 @@
       align-items: center;
       gap: 5px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .strategy-bar-name { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
+    .strategy-tf-tag { font-size: 12px; font-weight: 600; color: var(--text-sub); }
 
-    .hero-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-    .seg-toggle {
+    .tracker-pill {
       display: inline-flex;
-      background: var(--bg-subtle);
-      padding: 3px;
-      border-radius: 8px;
-      gap: 3px;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 6px 13px;
     }
-    .seg-toggle button {
-      padding: 5px 11px;
-      border: none;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      background: transparent;
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-    .seg-toggle button.active { background: #fff; color: var(--accent-teal-dark); box-shadow: var(--shadow-sm); }
 
-    .exposure-pill {
-      background: var(--bg-subtle);
-      border-radius: 8px;
-      padding: 6px 12px;
+    .start-date-input {
+      width: 128px;
+      padding: 4px 6px;
       font-size: 12.5px;
       font-weight: 700;
-      color: var(--text-sub);
+      color: var(--text-main);
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
     }
+
+    .hero-stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hero-stat-box {
+      background: var(--bg-base);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 82px;
+    }
+
+    .hero-stat-box .lbl { font-size: 10.5px; font-weight: 600; color: var(--text-sub); }
+    .hero-stat-box .val { font-size: 14px; font-weight: 800; color: var(--text-main); }
 
     /* Signal Cards */
     .signals-grid {
@@ -251,25 +265,6 @@
     .level-item .val { font-size: 13px; font-weight: 800; margin-top: 2px; }
     .level-item .sub { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
 
-    .sc-actions { display: flex; gap: 6px; margin-top: auto; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--accent-teal); color: #fff; }
-    .btn-primary:hover { background: var(--accent-teal-dark); }
-    .btn-outline { background: #fff; border-color: var(--card-border); color: var(--text-main); }
-    .btn-outline:hover { background: var(--bg-subtle); }
-
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--card-border);
@@ -282,10 +277,26 @@
     .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .card-title i { color: var(--accent-teal); }
 
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { background: var(--bg-subtle); color: var(--text-sub); font-weight: 700; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--card-border); }
+    th { background: var(--bg-subtle); color: var(--text-sub); font-weight: 700; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--card-border); white-space: nowrap; }
     th:first-child, td:first-child { text-align: left; }
-    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: right; font-weight: 600; }
+    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: right; font-weight: 600; white-space: nowrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      background: #fff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -323,8 +334,7 @@
       gap: 10px;
       cursor: pointer;
     }
-    .slot-item:hover { border-color: var(--accent-teal); background: #f0fdfa; }
-    .slot-item.active { border-color: var(--accent-teal); background: #f0fdfa; }
+    .slot-item:hover, .slot-item.active { border-color: var(--accent-teal); background: #f0fdfa; }
 
     .toast {
       position: fixed;
@@ -354,7 +364,11 @@
       .hero-card { padding: 11px 12px; gap: 8px; }
       .strategy-bar { width: 100%; }
       .strategy-bar-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .hero-right { width: 100%; justify-content: space-between; }
+      .strategy-tf-tag { display: none; }
+      .tracker-pill { width: 100%; justify-content: space-between; padding: 6px 10px; }
+      .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 6px; }
+      .hero-stat-box { min-width: 0; align-items: center; padding: 7px 4px; }
+      .hero-stat-box .val { font-size: 13px; }
       .signals-grid { gap: 10px; }
       .signal-card { padding: 13px; gap: 9px; border-radius: 12px; }
       .price-main { font-size: 19px; }
@@ -379,43 +393,62 @@
       </div>
     </header>
 
-    <!-- Strategy Hero Selector (DCA/AssetSignal Style) -->
+    <!-- Strategy Hero Banner (DCA/AssetSignal Style) -->
     <section class="hero-card">
       <div class="strategy-bar" onclick="openStrategyModal()" title="전략 선택">
         <button type="button" class="btn-strategy-pill"><i class="fa-solid fa-sliders"></i> 전략선택</button>
         <span class="strategy-bar-name" id="activeStratName">기본 추세추종</span>
+        <span class="strategy-tf-tag" id="activeStratTf">(주봉)</span>
       </div>
-      <div class="hero-right">
-        <div class="seg-toggle">
-          <button id="dashTfWeekly" class="active" onclick="quickSwitchTf('weekly')">주봉</button>
-          <button id="dashTfDaily" onclick="quickSwitchTf('daily')">일봉</button>
+
+      <div class="tracker-pill">
+        <div style="display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-sub); font-weight:600;">
+          <span>투자시작일</span>
+          <input type="date" id="heroStartDate" class="start-date-input" onchange="updateStartDate(this.value)">
         </div>
-        <div class="exposure-pill" id="summaryDatePill">기준일 -</div>
+        <div style="width:1px; height:16px; background:var(--card-border);"></div>
+        <span id="heroDaysCount" style="font-weight:800; font-size:14.5px; color:var(--accent-teal-dark);">D+0일</span>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-box">
+          <span class="lbl">누적 수익률</span>
+          <span class="val" id="heroReturn">-</span>
+        </div>
+        <div class="hero-stat-box">
+          <span class="lbl">MDD</span>
+          <span class="val text-neg" id="heroMdd">-</span>
+        </div>
+        <div class="hero-stat-box">
+          <span class="lbl">기준일</span>
+          <span class="val" id="summaryDatePill" style="font-size:12.5px;">-</span>
+        </div>
       </div>
     </section>
 
     <!-- Signal Cards -->
     <section class="signals-grid" id="signalsGrid"></section>
 
-    <!-- Trade Journal -->
+    <!-- Period Signals & Trade History since Start Date -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-book"></i> 매매 일지</div>
-        <button class="btn btn-outline" onclick="clearJournal()" style="font-size:11.5px; padding:4px 10px;">초기화</button>
+        <div class="card-title"><i class="fa-solid fa-list-check"></i> 투자기간 매매 내역</div>
+        <span style="font-size:12px; color:var(--text-sub); font-weight:600;" id="historyRangeLabel">-</span>
       </div>
-      <div style="overflow-x:auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>날짜</th>
-              <th>지수</th>
-              <th>구분</th>
-              <th>체결가</th>
-              <th>손절가</th>
-              <th>메모</th>
+              <th>지수 (ETF)</th>
+              <th>상태</th>
+              <th>진입일</th>
+              <th>청산일</th>
+              <th>진입가</th>
+              <th>청산/현재가</th>
+              <th>수익률</th>
             </tr>
           </thead>
-          <tbody id="journalBody"></tbody>
+          <tbody id="historyBody"></tbody>
         </table>
       </div>
     </section>
@@ -426,7 +459,7 @@
     <div class="modal-box">
       <div class="modal-header">
         <strong style="font-size:15.5px;">실전 전략 선택</strong>
-        <button class="btn btn-outline" onclick="closeStrategyModal()" style="padding:4px 9px;"><i class="fa-solid fa-xmark"></i></button>
+        <button class="btn" onclick="closeStrategyModal()" style="padding:4px 9px;"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="strategyModalList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
@@ -438,7 +471,7 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyYyNLxwyl_oS0l9e-JzQKs2EBxD2OXJ_kzv-NMmw-sGWN9KDsGxHj9duSr2V04yakxUg/exec";
     const LS_ACTIVE_KEY = "TREND_ACTIVE_STRATEGY_V1";
     const LS_SLOTS_KEY = "TREND_STRATEGY_SLOTS_V1";
-    const LS_JOURNAL_KEY = "TREND_TRADE_JOURNAL_V1";
+    const LS_START_DATE_KEY = "TREND_INVEST_START_DATE_V1";
 
     let activeState = {
       slotId: 0,
@@ -446,6 +479,12 @@
       config: TrendEngine.getDefaultConfig(),
     };
     let slotsCache = {};
+
+    function getDefaultStartDate() {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() - 1);
+      return d.toISOString().slice(0, 10);
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -475,8 +514,9 @@
       }
     }
 
-    function quickSwitchTf(tf) {
-      activeState.config.timeframe = tf;
+    function updateStartDate(val) {
+      if (!val) return;
+      localStorage.setItem(LS_START_DATE_KEY, val);
       renderDashboard();
     }
 
@@ -486,16 +526,42 @@
       const tf = cfg.timeframe || "weekly";
       const unit = tf === "weekly" ? "주" : "일";
 
-      document.getElementById("dashTfWeekly").classList.toggle("active", tf === "weekly");
-      document.getElementById("dashTfDaily").classList.toggle("active", tf === "daily");
       document.getElementById("activeStratName").textContent = (activeState.slotId ? `#${activeState.slotId}. ` : "") + (activeState.name || "기본 추세추종");
+      document.getElementById("activeStratTf").textContent = `(${tf === "weekly" ? "주봉" : "일봉"})`;
+
+      const startDate = document.getElementById("heroStartDate").value || getDefaultStartDate();
+      const todayMs = Date.now();
+      const startMs = Date.parse(startDate + "T00:00:00Z");
+      const elapsedDays = Math.max(0, Math.floor((todayMs - startMs) / 86400000));
+      document.getElementById("heroDaysCount").textContent = `D+${elapsedDays}일`;
 
       const dash = TrendEngine.getLiveDashboard(window.TREND_ETF_DATA, cfg);
       const snaps = dash.snapshots;
-      if (snaps.length) {
-        document.getElementById("summaryDatePill").textContent = `기준 ${snaps[0].latestDate}`;
+      const latestDate = snaps.length ? snaps[0].latestDate : new Date().toISOString().slice(0, 10);
+      document.getElementById("summaryDatePill").textContent = latestDate;
+
+      // Run portfolio simulation from startDate to latestDate
+      const simRes = TrendEngine.runPortfolioBacktest(window.TREND_ETF_DATA, cfg, {
+        mode: "custom",
+        startDate,
+        endDate: latestDate,
+      });
+
+      if (simRes && !simRes.error) {
+        const retEl = document.getElementById("heroReturn");
+        retEl.textContent = fmtPct(simRes.totalReturnPct);
+        retEl.className = "val " + (simRes.totalReturnPct >= 0 ? "text-pos" : "text-neg");
+        document.getElementById("heroMdd").textContent = fmtPct(simRes.mdd);
+        document.getElementById("historyRangeLabel").textContent = `${simRes.startDate} ~ ${simRes.endDate}`;
+        renderHistoryTable(simRes, snaps);
+      } else {
+        document.getElementById("heroReturn").textContent = "0.00%";
+        document.getElementById("heroMdd").textContent = "0.00%";
+        document.getElementById("historyRangeLabel").textContent = `${startDate} ~ ${latestDate}`;
+        renderHistoryTable(null, snaps);
       }
 
+      // Render Signal Cards
       document.getElementById("signalsGrid").innerHTML = snaps.map((s) => {
         const chgCls = s.changePct >= 0 ? "text-pos" : "text-neg";
         const posInfo = s.inPos
@@ -548,14 +614,67 @@
                 <div class="sub">${fmtPct(s.distToStopPct)}</div>
               </div>
             </div>
-
-            <div class="sc-actions">
-              <button class="btn btn-primary" style="flex:1;" onclick="logTrade('${s.ticker}','BUY',${s.currentPrice},${s.effectiveStop || 0})">매수 기록</button>
-              <button class="btn btn-outline" style="flex:1;" onclick="logTrade('${s.ticker}','SELL',${s.currentPrice},${s.effectiveStop || 0})">청산 기록</button>
-            </div>
           </div>
         `;
       }).join("");
+    }
+
+    function renderHistoryTable(simRes, snaps) {
+      const body = document.getElementById("historyBody");
+      const rows = [];
+
+      // Currently open positions entered on or after startDate
+      const startDate = document.getElementById("heroStartDate").value || getDefaultStartDate();
+      snaps.filter((s) => s.enabled && s.inPos && s.entryDate >= startDate).forEach((s) => {
+        rows.push({
+          name: s.name,
+          execTicker: s.execTicker,
+          statusText: "보유 중",
+          badgeCls: "sb-HOLD",
+          entryDate: s.entryDate,
+          exitDate: "-",
+          entryPrice: s.entryPrice,
+          exitPrice: s.currentPrice,
+          returnPct: s.unrealizedPct,
+          market: s.market,
+        });
+      });
+
+      if (simRes && Array.isArray(simRes.trades)) {
+        [...simRes.trades].reverse().forEach((tr) => {
+          const reasonLbl = tr.reason === "STOP" ? "2ATR 손절" : (tr.reason === "CHANDELIER" ? "샹들리에" : "신저가 이탈");
+          const badgeCls = tr.reason === "STOP" ? "sb-STOP" : (tr.reason === "CHANDELIER" ? "sb-CHANDELIER" : "sb-EXIT");
+          rows.push({
+            name: tr.name,
+            execTicker: tr.execTicker,
+            statusText: reasonLbl,
+            badgeCls,
+            entryDate: tr.entryDate,
+            exitDate: tr.exitDate,
+            entryPrice: tr.entryPrice,
+            exitPrice: tr.exitPrice,
+            returnPct: tr.returnPct,
+            market: tr.ticker.endsWith(".KS") ? "KR" : "US",
+          });
+        });
+      }
+
+      if (rows.length === 0) {
+        body.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--text-muted);">투자시작일 이후 발생한 매매 내역이 없습니다.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((r) => `
+        <tr>
+          <td style="font-weight:700;">${r.name} <span style="color:var(--text-muted); font-size:11px;">(${r.execTicker})</span></td>
+          <td><span class="status-badge ${r.badgeCls}" style="padding:2px 8px; font-size:11px;">${r.statusText}</span></td>
+          <td>${r.entryDate}</td>
+          <td>${r.exitDate}</td>
+          <td>${fmtPrice(r.entryPrice, r.market)}</td>
+          <td>${fmtPrice(r.exitPrice, r.market)}</td>
+          <td class="${r.returnPct >= 0 ? "text-pos" : "text-neg"}">${fmtPct(r.returnPct)}</td>
+        </tr>
+      `).join("");
     }
 
     /* Strategy Modal */
@@ -609,53 +728,6 @@
 
     function closeStrategyModal() { document.getElementById("strategyModal").classList.remove("open"); }
 
-    /* Trade Journal */
-    function loadJournal() {
-      const raw = localStorage.getItem(LS_JOURNAL_KEY);
-      const list = raw ? JSON.parse(raw) : [];
-      const body = document.getElementById("journalBody");
-      if (list.length === 0) {
-        body.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">기록 없음</td></tr>`;
-        return;
-      }
-      body.innerHTML = list.slice(0, 30).map((r) => {
-        const market = r.ticker.endsWith(".KS") ? "KR" : "US";
-        const cls = r.side === "BUY" ? "sb-BUY" : "sb-EXIT";
-        return `
-          <tr>
-            <td>${r.date}</td>
-            <td style="font-weight:700;">${r.ticker}</td>
-            <td><span class="status-badge ${cls}" style="padding:2px 8px; font-size:11px;">${r.side}</span></td>
-            <td>${fmtPrice(r.price, market)}</td>
-            <td class="text-neg">${fmtPrice(r.stopPrice, market)}</td>
-            <td style="color:var(--text-sub);">${r.memo || "-"}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function logTrade(ticker, side, price, stopPrice) {
-      const memo = prompt(`${ticker} ${side === "BUY" ? "매수" : "청산"} 메모:`, "");
-      if (memo === null) return;
-      const entry = { date: new Date().toISOString().slice(0, 10), ticker, side, price, stopPrice, memo: memo.trim() };
-      const list = JSON.parse(localStorage.getItem(LS_JOURNAL_KEY) || "[]");
-      list.unshift(entry);
-      localStorage.setItem(LS_JOURNAL_KEY, JSON.stringify(list));
-      loadJournal();
-      try {
-        await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "log_trade", ...entry }) });
-        showToast("매매 일지 저장 완료");
-      } catch (e) {
-        showToast("로컬 저장 완료");
-      }
-    }
-
-    function clearJournal() {
-      if (!confirm("로컬 매매 일지를 초기화할까요?")) return;
-      localStorage.removeItem(LS_JOURNAL_KEY);
-      loadJournal();
-    }
-
     async function syncFromCloud(silent = false) {
       try {
         const resp = await fetch(`${GAS_URL}?action=get_all`);
@@ -669,11 +741,7 @@
             activeState = json.activeSlot;
             localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(activeState));
           }
-          if (Array.isArray(json.journal) && json.journal.length > 0) {
-            localStorage.setItem(LS_JOURNAL_KEY, JSON.stringify(json.journal));
-          }
           renderDashboard();
-          loadJournal();
           if (!silent) showToast("동기화 완료");
         }
       } catch (e) {
@@ -682,12 +750,14 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      const savedDate = localStorage.getItem(LS_START_DATE_KEY) || getDefaultStartDate();
+      document.getElementById("heroStartDate").value = savedDate;
+
       try {
         const saved = JSON.parse(localStorage.getItem(LS_ACTIVE_KEY) || "null");
         if (saved && saved.config) activeState = saved;
       } catch (e) {}
       renderDashboard();
-      loadJournal();
       syncFromCloud(true);
     });
   </script>
