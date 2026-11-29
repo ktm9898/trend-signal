@@ -350,6 +350,8 @@
     let entryAtr = 0;
     let initialStop = 0;
     let highestSinceEntry = 0;
+    let pendingAction = null; // 'BUY' | 'EXIT' | 'STOP' | 'CHANDELIER' -> executed at next bar's Open
+    let pendingAtr = 0;
 
     for (let i = 0; i < bars.length; i++) {
       const b = bars[i];
@@ -360,56 +362,75 @@
       const curSma = ind.sma[i];
       const maPass = !useMaFilter || (curSma != null && b.close > curSma);
 
-      let action = null; // 'BUY' | 'EXIT' | 'STOP' | 'CHANDELIER'
-      let execPrice = b.close;
+      let action = null; // actual execution on bar i
+      let execPrice = b.open;
       let activeChandelier = null;
       let activeStopLine = null;
+      let exitedThisBar = false;
 
-      if (!inPos) {
-        if (dHigh != null && curAtr != null && maPass) {
-          const triggerVal = breakoutBasis === "high" ? b.high : b.close;
-          if (triggerVal > dHigh) {
-            inPos = true;
-            action = "BUY";
-            entryPrice = b.close;
-            entryDate = b.date;
-            entryIdx = i;
-            entryAtr = curAtr;
-            initialStop = Math.max(0, entryPrice - atrMult * entryAtr);
-            highestSinceEntry = b.high;
-            execPrice = entryPrice;
-          }
-        }
-        activeStopLine = inPos ? Math.max(initialStop, dLow || 0) : null;
-      } else {
-        // Compute Chandelier based on previous bar's highestSinceEntry (no intra-bar look-ahead)
+      // 1. Execute pending signal from previous bar's close at this bar's Open
+      if (pendingAction === "BUY" && !inPos) {
+        inPos = true;
+        action = "BUY";
+        entryPrice = b.open;
+        entryDate = b.date;
+        entryIdx = i;
+        entryAtr = pendingAtr || curAtr || 0;
+        initialStop = Math.max(0, entryPrice - atrMult * entryAtr);
+        highestSinceEntry = b.open;
+        execPrice = entryPrice;
+        pendingAction = null;
+        pendingAtr = 0;
+      } else if (pendingAction && pendingAction !== "BUY" && inPos) {
+        action = pendingAction;
+        execPrice = b.open;
+        const retPct = ((execPrice / entryPrice) - 1) * 100;
+        trades.push({
+          entryDate,
+          exitDate: b.date,
+          entryPrice,
+          exitPrice: execPrice,
+          returnPct: retPct,
+          reason: action,
+          holdingBars: i - entryIdx,
+        });
+        inPos = false;
+        exitedThisBar = true;
+        entryPrice = 0;
+        entryDate = "";
+        entryIdx = -1;
+        entryAtr = 0;
+        initialStop = 0;
+        highestSinceEntry = 0;
+        pendingAction = null;
+      }
+
+      // 2. While in position: check intraday immediate stop-loss, or end-of-bar exit signal for next bar's Open
+      if (inPos) {
         const peakGainPct = ((highestSinceEntry / entryPrice) - 1) * 100;
         if (useChandelier && prevAtr != null && peakGainPct >= chandelierActivatePct) {
           activeChandelier = Math.max(0, highestSinceEntry - chandelierMult * prevAtr);
         }
 
-        const stopCheckPrice = intradayStop ? b.low : b.close;
-        const exitCheckPrice = breakoutBasis === "high" ? b.low : b.close;
-
-        // Effective highest stop line among active conditions
         const stopCandidates = [initialStop];
         if (dLow != null) stopCandidates.push(dLow);
         if (activeChandelier != null) stopCandidates.push(activeChandelier);
         activeStopLine = Math.max.apply(null, stopCandidates);
 
-        // Priority: 1) Initial 2ATR Stop, 2) Chandelier Stop, 3) Donchian Low Exit
-        if (stopCheckPrice <= initialStop) {
-          action = "STOP";
-          execPrice = intradayStop ? Math.min(b.open, initialStop) : b.close;
-        } else if (activeChandelier != null && stopCheckPrice <= activeChandelier) {
-          action = "CHANDELIER";
-          execPrice = intradayStop ? Math.min(b.open, activeChandelier) : b.close;
-        } else if (dLow != null && exitCheckPrice < dLow) {
-          action = "EXIT";
-          execPrice = b.close;
+        let intradayExited = false;
+        if (intradayStop) {
+          if (b.low <= initialStop) {
+            action = "STOP";
+            execPrice = Math.min(b.open, initialStop);
+            intradayExited = true;
+          } else if (activeChandelier != null && b.low <= activeChandelier) {
+            action = "CHANDELIER";
+            execPrice = Math.min(b.open, activeChandelier);
+            intradayExited = true;
+          }
         }
 
-        if (action) {
+        if (intradayExited) {
           const retPct = ((execPrice / entryPrice) - 1) * 100;
           trades.push({
             entryDate,
@@ -421,15 +442,26 @@
             holdingBars: i - entryIdx,
           });
           inPos = false;
+          exitedThisBar = true;
           entryPrice = 0;
           entryDate = "";
           entryIdx = -1;
           entryAtr = 0;
           initialStop = 0;
           highestSinceEntry = 0;
+          pendingAction = null;
         } else {
+          // End-of-bar exit checks -> scheduled for NEXT bar's Open
+          const exitCheckPrice = breakoutBasis === "high" ? b.low : b.close;
+          if (!intradayStop && b.close <= initialStop) {
+            pendingAction = "STOP";
+          } else if (!intradayStop && activeChandelier != null && b.close <= activeChandelier) {
+            pendingAction = "CHANDELIER";
+          } else if (dLow != null && exitCheckPrice < dLow) {
+            pendingAction = "EXIT";
+          }
+
           if (b.high > highestSinceEntry) highestSinceEntry = b.high;
-          // Recompute next-bar chandelier preview for display
           const newPeakGain = ((highestSinceEntry / entryPrice) - 1) * 100;
           if (useChandelier && curAtr != null && newPeakGain >= chandelierActivatePct) {
             activeChandelier = Math.max(0, highestSinceEntry - chandelierMult * curAtr);
@@ -438,6 +470,15 @@
           if (dLow != null) nextCandidates.push(dLow);
           if (activeChandelier != null) nextCandidates.push(activeChandelier);
           activeStopLine = Math.max.apply(null, nextCandidates);
+        }
+      } else if (!exitedThisBar) {
+        // 3. Not in position: check breakout at bar close -> scheduled for NEXT bar's Open
+        if (dHigh != null && curAtr != null && maPass) {
+          const triggerVal = breakoutBasis === "high" ? b.high : b.close;
+          if (triggerVal > dHigh) {
+            pendingAction = "BUY";
+            pendingAtr = curAtr;
+          }
         }
       }
 
@@ -449,6 +490,7 @@
         close: b.close,
         inPos,
         action,
+        pendingAction,
         execPrice,
         donchianHigh: dHigh,
         donchianLow: dLow,
@@ -498,10 +540,11 @@
     }
 
     let status = "CASH";
-    if (last.action === "BUY") status = "BUY";
-    else if (last.action === "STOP") status = "STOP";
-    else if (last.action === "CHANDELIER") status = "CHANDELIER";
-    else if (last.action === "EXIT") status = "EXIT";
+    const latestSig = last.pendingAction || last.action;
+    if (latestSig === "BUY") status = "BUY";
+    else if (latestSig === "STOP") status = "STOP";
+    else if (latestSig === "CHANDELIER") status = "CHANDELIER";
+    else if (latestSig === "EXIT") status = "EXIT";
     else if (last.inPos) status = "HOLD";
 
     const currentPrice = last.close;
@@ -763,11 +806,10 @@
 
         if (st.action === "EXIT" || st.action === "STOP" || st.action === "CHANDELIER") {
           let sellPrice = lastPrice[meta.ticker];
-          // For 1X intraday stop, use exact stop execution price from state
           if (!ad.cfg.use2x && st.execPrice > 0) {
             sellPrice = st.execPrice;
           } else if (ad.cfg.use2x && eb) {
-            sellPrice = eb.close;
+            sellPrice = st.action === "EXIT" ? eb.open : eb.close;
           }
           const proceeds = h.shares * sellPrice * (1 - feeRate);
           const retPct = ((proceeds / h.entryCost) - 1) * 100;
@@ -806,6 +848,8 @@
         if (!st || holdings[meta.ticker]) continue;
 
         if (st.action === "BUY" && lastPrice[meta.ticker] > 0) {
+          const eb = ad.execMap.get(key);
+          const buyPrice = eb && eb.open > 0 ? eb.open : lastPrice[meta.ticker];
           let targetWeight = ad.weightNorm;
           if (sizingMode === "atr_risk" && st.atr > 0 && st.close > 0) {
             const stopDistPct = (atrMult * st.atr) / st.close;
@@ -816,7 +860,6 @@
 
           const allocAmount = Math.min(cash, curEquity * targetWeight);
           if (allocAmount > 1000) {
-            const buyPrice = lastPrice[meta.ticker];
             const netInvest = allocAmount * (1 - feeRate);
             const shares = netInvest / buyPrice;
             cash -= allocAmount;
