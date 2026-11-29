@@ -606,6 +606,11 @@
     const LS_JOURNAL_KEY = "TREND_TRADE_JOURNAL_V1";
     const LS_GAS_URL = "TREND_GAS_URL";
     const LS_GAS_PIN = "TREND_GAS_PIN";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyYyNLxwyl_oS0l9e-JzQKs2EBxD2OXJ_kzv-NMmw-sGWN9KDsGxHj9duSr2V04yakxUg/exec";
+
+    function getGasUrl() {
+      return localStorage.getItem(LS_GAS_URL) || DEFAULT_GAS_URL;
+    }
 
     let activeState = {
       name: "지수별 차등 주봉 (미55/20 · 한40/15)",
@@ -823,7 +828,7 @@
       localStorage.setItem(LS_JOURNAL_KEY, JSON.stringify(list));
       loadJournal();
 
-      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      const gasUrl = getGasUrl();
       if (gasUrl) {
         try {
           await fetch(gasUrl, {
@@ -850,7 +855,7 @@
 
     /* Cloud Sync */
     function openCloudModal() {
-      document.getElementById("gasUrlInput").value = localStorage.getItem(LS_GAS_URL) || "";
+      document.getElementById("gasUrlInput").value = getGasUrl();
       document.getElementById("gasPinInput").value = localStorage.getItem(LS_GAS_PIN) || "";
       document.getElementById("cloudModal").classList.add("open");
     }
@@ -867,7 +872,7 @@
     }
 
     async function syncFromCloud() {
-      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      const gasUrl = getGasUrl();
       if (!gasUrl) {
         openCloudModal();
         return;

@@ -831,6 +831,11 @@
     const LS_SLOTS_KEY = "TREND_STRATEGY_SLOTS_V1";
     const LS_GAS_URL = "TREND_GAS_URL";
     const LS_GAS_PIN = "TREND_GAS_PIN";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyYyNLxwyl_oS0l9e-JzQKs2EBxD2OXJ_kzv-NMmw-sGWN9KDsGxHj9duSr2V04yakxUg/exec";
+
+    function getGasUrl() {
+      return localStorage.getItem(LS_GAS_URL) || DEFAULT_GAS_URL;
+    }
 
     let currentConfig = TrendEngine.getDefaultConfig();
     let currentScale = "linear";
@@ -1325,7 +1330,7 @@
       initSlotDropdown();
       document.getElementById("slotSelect").value = id;
 
-      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      const gasUrl = getGasUrl();
       if (gasUrl) {
         try {
           await fetch(gasUrl, {
@@ -1356,7 +1361,7 @@
       const payload = { name, memo, config: cfg, updatedAt: new Date().toISOString() };
       localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(payload));
 
-      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      const gasUrl = getGasUrl();
       if (gasUrl) {
         try {
           const id = Number(document.getElementById("slotSelect").value) || 1;
@@ -1380,7 +1385,7 @@
     }
 
     async function loadSlotsFromCloud() {
-      const gasUrl = localStorage.getItem(LS_GAS_URL);
+      const gasUrl = getGasUrl();
       if (!gasUrl) {
         openCloudModal();
         return;
@@ -1405,7 +1410,7 @@
     }
 
     function openCloudModal() {
-      document.getElementById("gasUrlInput").value = localStorage.getItem(LS_GAS_URL) || "";
+      document.getElementById("gasUrlInput").value = getGasUrl();
       document.getElementById("gasPinInput").value = localStorage.getItem(LS_GAS_PIN) || "";
       document.getElementById("cloudModal").classList.add("open");
     }
