@@ -810,10 +810,11 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbyYyNLxwyl_oS0l9e-JzQKs2EBxD2OXJ_kzv-NMmw-sGWN9KDsGxHj9duSr2V04yakxUg/exec";
+    const LS_ACTIVE_KEY = "TREND_ACTIVE_STRATEGY_V1";
     const LS_SLOTS_KEY = "TREND_STRATEGY_SLOTS_V1";
-    const LS_EDIT_KEY = "TREND_EDIT_DRAFT_V1";
 
     let currentConfig = TrendEngine.getDefaultConfig();
+    let userEditedOnPage = false;
     let currentChartMode = "nav"; // 'nav' | 'dd' | 'signal'
     let currentScale = "linear";
     let activeChannelTicker = "QQQ";
@@ -983,13 +984,13 @@
       }
     }
 
-    function runSimulation() {
+    function runSimulation(isUserAction = true) {
+      if (isUserAction) userEditedOnPage = true;
       if (!window.TREND_ETF_DATA) {
         showToast("데이터가 로드되지 않았습니다.");
         return;
       }
       const cfg = readFormIntoConfig();
-      localStorage.setItem(LS_EDIT_KEY, JSON.stringify(cfg));
       const res = TrendEngine.runPortfolioBacktest(window.TREND_ETF_DATA, cfg, getPeriodOpt());
       if (res.error) {
         showToast(res.error);
@@ -1305,13 +1306,32 @@
 
     async function refreshCloudSlots() {
       try {
-        const resp = await fetch(`${GAS_URL}?action=get_slots`);
+        const resp = await fetch(`${GAS_URL}?action=get_all`);
         const json = await resp.json();
-        if (json.status === "ok" && Array.isArray(json.slots)) {
-          json.slots.forEach((s) => { slotsCache[s.slotId] = s; });
-          localStorage.setItem(LS_SLOTS_KEY, JSON.stringify(slotsCache));
+        if (json.status === "ok") {
+          if (Array.isArray(json.slots)) {
+            json.slots.forEach((s) => { slotsCache[s.slotId] = s; });
+            localStorage.setItem(LS_SLOTS_KEY, JSON.stringify(slotsCache));
+          }
+          if (json.activeSlot && json.activeSlot.config) {
+            localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(json.activeSlot));
+            if (!userEditedOnPage) {
+              applySlotToBacktestUI(json.activeSlot);
+              runSimulation(false);
+            }
+          }
         }
       } catch (e) {}
+    }
+
+    function applySlotToBacktestUI(s) {
+      if (!s || !s.config) return;
+      syncFormFromConfig(s.config);
+      const label = (s.slotId ? `#${s.slotId}. ` : "") + (s.name || "");
+      document.getElementById("currentSlotLabel").textContent = label;
+      if (s.slotId) document.getElementById("saveSlotId").value = s.slotId;
+      document.getElementById("saveSlotName").value = s.name || "";
+      document.getElementById("saveSlotMemo").value = s.memo || "";
     }
 
     async function openSaveModal() {
@@ -1407,13 +1427,16 @@
     window.addEventListener("DOMContentLoaded", () => {
       initPriceViewerDropdown();
       loadLocalSlots();
-      const draft = localStorage.getItem(LS_EDIT_KEY);
-      if (draft) {
-        try { syncFormFromConfig(JSON.parse(draft)); } catch (e) { syncFormFromConfig(TrendEngine.getDefaultConfig()); }
+      let loadedActive = null;
+      try {
+        loadedActive = JSON.parse(localStorage.getItem(LS_ACTIVE_KEY) || "null");
+      } catch (e) {}
+      if (loadedActive && loadedActive.config) {
+        applySlotToBacktestUI(loadedActive);
       } else {
         syncFormFromConfig(TrendEngine.getDefaultConfig());
       }
-      runSimulation();
+      runSimulation(false);
       refreshCloudSlots();
     });
   </script>
