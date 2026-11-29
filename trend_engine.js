@@ -132,7 +132,30 @@
   };
 
   function getDefaultConfig() {
-    return JSON.parse(JSON.stringify(STRATEGY_PRESETS.modern_weekly_custom));
+    return {
+      name: "기본 추세추종",
+      memo: "",
+      timeframe: "weekly",
+      atrPeriod: 14,
+      atrMult: 2.0,
+      breakoutBasis: "close",
+      intradayStop: true,
+      useChandelier: true,
+      chandelierMult: 2.5,
+      chandelierActivatePct: 15,
+      useMaFilter: false,
+      maPeriod: 40,
+      sizingMode: "fixed",
+      riskPct: 2.0,
+      cashRate: 3.0,
+      feePct: 0.1,
+      initialCapital: 100000000,
+      assets: {
+        QQQ: { enabled: true, weight: 100, entryN: 55, exitM: 20, use2x: false },
+        SPY: { enabled: true, weight: 100, entryN: 55, exitM: 20, use2x: false },
+        "069500.KS": { enabled: true, weight: 100, entryN: 40, exitM: 15, use2x: false },
+      },
+    };
   }
 
   /**

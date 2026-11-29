@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trend Signal | 지수 추세추종 실전 대시보드</title>
+  <title>Trend Signal | 대시보드</title>
 
   <meta name="theme-color" content="#0f766e">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,7 +34,6 @@
       --accent-green: #059669;
       --accent-red: #dc2626;
       --accent-amber: #d97706;
-      --accent-slate: #475569;
 
       --text-main: #0f172a;
       --text-sub: #475569;
@@ -63,12 +62,13 @@
     .container {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 16px 20px 64px;
+      padding: 16px 20px 60px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
+    /* Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -78,42 +78,30 @@
       border: 1px solid var(--card-border);
       border-radius: 14px;
       box-shadow: var(--shadow-sm);
-      flex-wrap: wrap;
       gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: inherit;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
     .logo-icon {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       background: linear-gradient(135deg, var(--accent-teal), var(--accent-teal-dark));
-      border-radius: 10px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: white;
-      font-size: 16px;
-      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+      font-size: 15px;
     }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
-    .brand-text h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-    .brand-text span { font-size: 11px; color: var(--text-sub); font-weight: 500; }
-
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .nav-pill {
+    .nav-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 7px 13px;
+      border-radius: 9px;
       font-size: 13px;
       font-weight: 600;
       text-decoration: none;
@@ -123,61 +111,91 @@
       cursor: pointer;
       transition: all 0.15s;
     }
+    .nav-btn:hover { background: #e2e8f0; color: var(--text-main); }
+    .nav-btn.active { background: var(--accent-teal); color: #fff; }
 
-    .nav-pill:hover { background: #e2e8f0; color: var(--text-main); }
-    .nav-pill.active { background: var(--accent-teal); color: #fff; }
-
-    /* Summary Banner */
-    .summary-banner {
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
-      color: #fff;
-      border-radius: 16px;
-      padding: 18px 22px;
+    /* Hero Card (DCA Signal Style) */
+    .hero-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
-      box-shadow: var(--shadow-md);
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
     }
 
-    .summary-left h2 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .summary-left p { font-size: 12.5px; opacity: 0.9; margin-top: 3px; }
-
-    .summary-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .glass-pill {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 10px;
-      padding: 7px 13px;
-      font-size: 12px;
-      font-weight: 700;
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent-teal), var(--accent-blue));
     }
 
-    .seg-toggle {
+    .strategy-bar {
       display: inline-flex;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 3px;
-      border-radius: 9px;
-      gap: 3px;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 4px 14px 4px 4px;
+      border-radius: 10px;
+      background: var(--bg-base);
+      border: 1px solid var(--card-border);
     }
+    .strategy-bar:hover { border-color: var(--accent-teal); background: #f0fdfa; }
 
-    .seg-toggle button {
-      padding: 5px 11px;
+    .btn-strategy-pill {
+      background: var(--accent-teal);
+      color: #fff;
       border: none;
-      border-radius: 7px;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.85);
+      padding: 6px 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       cursor: pointer;
     }
 
-    .seg-toggle button.active { background: #fff; color: var(--accent-teal-dark); }
+    .strategy-bar-name { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
 
-    /* Signal Cards Grid */
+    .hero-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+    .seg-toggle button {
+      padding: 5px 11px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .seg-toggle button.active { background: #fff; color: var(--accent-teal-dark); box-shadow: var(--shadow-sm); }
+
+    .exposure-pill {
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* Signal Cards */
     .signals-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -187,39 +205,24 @@
     .signal-card {
       background: var(--bg-surface);
       border: 1.5px solid var(--card-border);
-      border-radius: 15px;
-      padding: 18px;
+      border-radius: 14px;
+      padding: 16px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 13px;
-      transition: transform 0.15s, box-shadow 0.15s;
+      gap: 11px;
     }
 
-    .signal-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
     .signal-card.status-BUY { border-color: var(--accent-green); }
     .signal-card.status-HOLD { border-color: rgba(13, 148, 136, 0.55); }
     .signal-card.status-STOP, .signal-card.status-EXIT, .signal-card.status-CHANDELIER { border-color: var(--accent-red); }
-    .signal-card.inactive { opacity: 0.58; }
+    .signal-card.inactive { opacity: 0.5; }
 
-    .sc-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .sc-title h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .sc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sc-title h3 { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .sc-title .sub { font-size: 11.5px; color: var(--text-sub); font-weight: 600; margin-top: 2px; }
 
-    .status-badge {
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
+    .status-badge { padding: 4px 9px; border-radius: 7px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
     .sb-BUY { background: rgba(5, 150, 105, 0.14); color: #047857; }
     .sb-HOLD { background: rgba(13, 148, 136, 0.13); color: #0f766e; }
     .sb-EXIT { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
@@ -227,191 +230,98 @@
     .sb-CHANDELIER { background: rgba(217, 119, 6, 0.15); color: #b45309; }
     .sb-CASH { background: var(--bg-subtle); color: var(--text-sub); }
 
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .price-main { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-    .price-chg { font-size: 13px; font-weight: 700; }
+    .price-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .price-main { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .price-chg { font-size: 12.5px; font-weight: 700; }
     .text-pos { color: var(--accent-green); }
     .text-neg { color: var(--accent-red); }
 
-    /* Donchian Channel Position Gauge */
-    .gauge-box {
-      background: var(--bg-base);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
+    .gauge-box { background: var(--bg-base); border: 1px solid var(--card-border); border-radius: 9px; padding: 9px 11px; }
+    .gauge-labels { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
+    .gauge-track { position: relative; height: 9px; border-radius: 99px; background: linear-gradient(90deg, #fecaca 0%, #e2e8f0 50%, #a7f3d0 100%); }
+    .gauge-thumb { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; background: #0f172a; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); }
+    .gauge-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 5px; font-weight: 600; }
 
-    .gauge-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-
-    .gauge-track {
-      position: relative;
-      height: 10px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #fecaca 0%, #e2e8f0 50%, #a7f3d0 100%);
-    }
-
-    .gauge-thumb {
-      position: absolute;
-      top: 50%;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #0f172a;
-      border: 2.5px solid #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-      transform: translate(-50%, -50%);
-    }
-
-    .gauge-foot {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
-    /* Key Trigger Levels */
-    .levels-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .level-item {
-      background: var(--bg-base);
-      border-radius: 9px;
-      padding: 8px 10px;
-    }
-
+    .levels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .level-item { background: var(--bg-base); border-radius: 8px; padding: 8px 10px; }
     .level-item .lbl { font-size: 10.5px; color: var(--text-sub); font-weight: 600; }
-    .level-item .val { font-size: 13.5px; font-weight: 800; margin-top: 2px; }
+    .level-item .val { font-size: 13px; font-weight: 800; margin-top: 2px; }
     .level-item .sub { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
 
-    .sc-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: auto;
-    }
+    .sc-actions { display: flex; gap: 6px; margin-top: auto; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 9px;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
       font-size: 12.5px;
       font-weight: 700;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: all 0.15s;
     }
-
     .btn-primary { background: var(--accent-teal); color: #fff; }
     .btn-primary:hover { background: var(--accent-teal-dark); }
     .btn-outline { background: #fff; border-color: var(--card-border); color: var(--text-main); }
     .btn-outline:hover { background: var(--bg-subtle); }
 
-    /* Cards */
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--card-border);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       box-shadow: var(--shadow-sm);
     }
 
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
     .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .card-title i { color: var(--accent-teal); }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 16px;
-    }
-
-    /* Order Calculator */
-    .calc-input-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .calc-input-row input {
-      padding: 8px 12px;
-      border: 1px solid var(--card-border);
-      border-radius: 9px;
-      font-size: 14px;
-      font-weight: 700;
-      width: 170px;
-    }
-
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th {
-      background: var(--bg-subtle);
-      color: var(--text-sub);
-      font-weight: 700;
-      text-align: right;
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--card-border);
-    }
+    th { background: var(--bg-subtle); color: var(--text-sub); font-weight: 700; text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--card-border); }
     th:first-child, td:first-child { text-align: left; }
-    td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #f1f5f9;
-      text-align: right;
-      font-weight: 600;
-    }
+    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: right; font-weight: 600; }
 
-    /* Checklist */
-    .checklist { display: flex; flex-direction: column; gap: 8px; }
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--bg-base);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      font-size: 12.5px;
-    }
-    .check-step {
-      min-width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--accent-teal);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      display: flex;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
       align-items: center;
       justify-content: center;
+      z-index: 1000;
+      padding: 16px;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; }
+    .slot-item {
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .slot-item:hover { border-color: var(--accent-teal); background: #f0fdfa; }
+    .slot-item.active { border-color: var(--accent-teal); background: #f0fdfa; }
 
     .toast {
       position: fixed;
@@ -419,155 +329,74 @@
       right: 24px;
       background: #0f172a;
       color: #fff;
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
       z-index: 9999;
       opacity: 0;
       transform: translateY(10px);
       transition: all 0.2s;
       pointer-events: none;
     }
-
     .toast.show { opacity: 1; transform: translateY(0); }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 460px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
-    }
-
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-    .field label { font-size: 11.5px; font-weight: 700; color: var(--text-sub); }
-    .field input { padding: 8px 10px; border: 1px solid var(--card-border); border-radius: 8px; font-size: 13px; font-weight: 600; }
-
-    @media (max-width: 1024px) {
-      .signals-grid { grid-template-columns: 1fr; }
-      .two-col { grid-template-columns: 1fr; }
+    @media (max-width: 1024px) { .signals-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container { padding: 12px 12px 48px; }
+      .nav-btn .nav-text { display: none; }
     }
   </style>
 </head>
 
 <body>
   <div class="container">
+    <!-- Header -->
     <header>
       <a href="index.html" class="brand">
         <div class="logo-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
-        <div class="brand-text">
-          <h1>Trend Signal</h1>
-          <span>지수 전용 추세추종 실전 대시보드</span>
-        </div>
+        <span class="brand-title">Trend Signal</span>
       </a>
-      <div class="nav-actions">
-        <a href="index.html" class="nav-pill active"><i class="fa-solid fa-gauge-high"></i> 실전 대시보드</a>
-        <a href="backtest.html" class="nav-pill"><i class="fa-solid fa-flask"></i> 백테스트 랩</a>
-        <button class="nav-pill" onclick="syncFromCloud()"><i class="fa-solid fa-rotate"></i> 시트 동기화</button>
-        <button class="nav-pill" onclick="openCloudModal()"><i class="fa-solid fa-cloud"></i> 설정</button>
+      <div class="header-actions">
+        <button class="nav-btn" onclick="syncFromCloud()" title="새로고침"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <a href="index.html" class="nav-btn active"><i class="fa-solid fa-gauge-high"></i> <span class="nav-text">대시보드</span></a>
+        <a href="backtest.html" class="nav-btn"><i class="fa-solid fa-sliders"></i> <span class="nav-text">백테스트</span></a>
       </div>
     </header>
 
-    <!-- Active Strategy Summary Banner -->
-    <section class="summary-banner">
-      <div class="summary-left">
-        <h2><i class="fa-solid fa-compass"></i> <span id="activeStratName">지수별 차등 주봉 (미55/20 · 한40/15)</span></h2>
-        <p id="activeStratDesc">데이터 기준일 확인 중...</p>
+    <!-- Strategy Hero Selector (DCA/AssetSignal Style) -->
+    <section class="hero-card">
+      <div class="strategy-bar" onclick="openStrategyModal()" title="전략 선택">
+        <button type="button" class="btn-strategy-pill"><i class="fa-solid fa-sliders"></i> 전략선택</button>
+        <span class="strategy-bar-name" id="activeStratName">기본 추세추종</span>
       </div>
-      <div class="summary-pills">
+      <div class="hero-right">
         <div class="seg-toggle">
           <button id="dashTfWeekly" class="active" onclick="quickSwitchTf('weekly')">주봉</button>
           <button id="dashTfDaily" onclick="quickSwitchTf('daily')">일봉</button>
         </div>
-        <div class="glass-pill" id="summaryExposurePill">주식 노출 0% · 현금 파킹 100%</div>
+        <div class="exposure-pill" id="summaryDatePill">기준일 -</div>
       </div>
     </section>
 
-    <!-- Per-Index Live Signal Cards -->
+    <!-- Signal Cards -->
     <section class="signals-grid" id="signalsGrid"></section>
 
-    <!-- Allocation Calculator + Weekend/Daily Routine Checklist -->
-    <section class="two-col">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><i class="fa-solid fa-calculator"></i> 목표 비중 & 주문 금액 계산기</div>
-          <span style="font-size:11.5px; color:var(--text-sub); font-weight:600;">현재 시그널 기준 자동 산출</span>
-        </div>
-        <div class="calc-input-row">
-          <label style="font-size:12.5px; font-weight:700; color:var(--text-sub);">총 운용 자금 (만원):</label>
-          <input type="number" id="totalCapitalInput" value="10000" min="100" step="100" oninput="renderDashboard()">
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>자산 (매매 ETF)</th>
-                <th>현재 상태</th>
-                <th>목표 비중</th>
-                <th>배분 금액</th>
-                <th>유효 손절/이탈가</th>
-              </tr>
-            </thead>
-            <tbody id="allocTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><i class="fa-solid fa-clipboard-check"></i> 실전 점검 루틴 (장 마감 / 주말)</div>
-        </div>
-        <div class="checklist">
-          <div class="check-item">
-            <div class="check-step">1</div>
-            <div><strong>청산 우선 점검</strong><br><span style="color:var(--text-sub);">보유 지수의 종가가 직전 M봉 신저가를 하향 이탈했거나, 샹들리에 추적 손절선에 닿았는지 확인 → 다음 장 시초가 매도</span></div>
-          </div>
-          <div class="check-item">
-            <div class="check-step">2</div>
-            <div><strong>초기 2ATR 손절선 설정</strong><br><span style="color:var(--text-sub);">보유 지수는 증권사 자동감시(스탑로스) 주문을 <code>유효 손절가</code>에 걸어두고 장중 급락을 기계적으로 방어</span></div>
-          </div>
-          <div class="check-item">
-            <div class="check-step">3</div>
-            <div><strong>신규 돌파 진입</strong><br><span style="color:var(--text-sub);">미보유 지수가 직전 N봉 신고가를 돌파(BUY)하면 할당된 비중만큼 매수 후 즉시 매수가 - 2ATR 손절선 기록</span></div>
-          </div>
-          <div class="check-item">
-            <div class="check-step">4</div>
-            <div><strong>대기 현금 파킹</strong><br><span style="color:var(--text-sub);">CASH 상태인 슬롯 자금은 KOFR/CD금리 ETF, 초단기채(SGOV), 외화 RP 등에 파킹하여 이자 수익 누적</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Trade Journal (Local + Google Sheets Sync) -->
+    <!-- Trade Journal -->
     <section class="card">
       <div class="card-header">
-        <div class="card-title"><i class="fa-solid fa-book"></i> 실전 매매 일지 (Trade Journal)</div>
-        <button class="btn btn-outline" onclick="clearJournal()" style="font-size:11.5px; padding:5px 10px;">로컬 초기화</button>
+        <div class="card-title"><i class="fa-solid fa-book"></i> 매매 일지</div>
+        <button class="btn btn-outline" onclick="clearJournal()" style="font-size:11.5px; padding:4px 10px;">초기화</button>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>기록일</th>
-              <th>지수 (ETF)</th>
+              <th>날짜</th>
+              <th>지수</th>
               <th>구분</th>
               <th>체결가</th>
-              <th>손절 기준가</th>
+              <th>손절가</th>
               <th>메모</th>
             </tr>
           </thead>
@@ -577,52 +406,37 @@
     </section>
   </div>
 
-  <!-- Cloud Modal -->
-  <div class="modal-backdrop" id="cloudModal">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="font-size:16px; font-weight:800;"><i class="fa-solid fa-cloud" style="color:var(--accent-teal);"></i> 구글 시트 클라우드 연동</h3>
-        <button class="btn btn-outline" style="padding:4px 9px;" onclick="closeCloudModal()"><i class="fa-solid fa-xmark"></i></button>
+  <!-- Strategy Select Modal -->
+  <div class="modal-backdrop" id="strategyModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong style="font-size:15.5px;">실전 전략 선택</strong>
+        <button class="btn btn-outline" onclick="closeStrategyModal()" style="padding:4px 9px;"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="field">
-        <label>GAS 웹앱 URL (배포 URL)</label>
-        <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-      </div>
-      <div class="field">
-        <label>보안 PIN (선택)</label>
-        <input type="password" id="gasPinInput" placeholder="선택 입력">
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn btn-outline" onclick="closeCloudModal()">닫기</button>
-        <button class="btn btn-primary" onclick="saveCloudConfig()">저장 및 동기화</button>
-      </div>
+      <div id="strategyModalList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyYyNLxwyl_oS0l9e-JzQKs2EBxD2OXJ_kzv-NMmw-sGWN9KDsGxHj9duSr2V04yakxUg/exec";
     const LS_ACTIVE_KEY = "TREND_ACTIVE_STRATEGY_V1";
+    const LS_SLOTS_KEY = "TREND_STRATEGY_SLOTS_V1";
     const LS_JOURNAL_KEY = "TREND_TRADE_JOURNAL_V1";
-    const LS_GAS_URL = "TREND_GAS_URL";
-    const LS_GAS_PIN = "TREND_GAS_PIN";
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyYyNLxwyl_oS0l9e-JzQKs2EBxD2OXJ_kzv-NMmw-sGWN9KDsGxHj9duSr2V04yakxUg/exec";
-
-    function getGasUrl() {
-      return localStorage.getItem(LS_GAS_URL) || DEFAULT_GAS_URL;
-    }
 
     let activeState = {
-      name: "지수별 차등 주봉 (미55/20 · 한40/15)",
-      memo: "미국 55주/20주 · 코스피200 40주/15주 · 2ATR 손절",
+      slotId: 0,
+      name: "기본 추세추종",
       config: TrendEngine.getDefaultConfig(),
     };
+    let slotsCache = {};
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
+      setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function fmtPrice(v, market) {
@@ -637,63 +451,43 @@
 
     function statusLabel(st) {
       switch (st) {
-        case "BUY": return "신규 돌파 매수 (BUY)";
-        case "HOLD": return "추세 보유 중 (HOLD)";
-        case "EXIT": return "신저가 이탈 청산 (EXIT)";
-        case "STOP": return "2ATR 손절 (STOP)";
-        case "CHANDELIER": return "샹들리에 청산";
-        default: return "현금 대기 (CASH)";
+        case "BUY": return "신규 매수";
+        case "HOLD": return "보유 중";
+        case "EXIT": return "신저가 이탈";
+        case "STOP": return "2ATR 손절";
+        case "CHANDELIER": return "샹들리에";
+        default: return "현금 대기";
       }
     }
 
     function quickSwitchTf(tf) {
       activeState.config.timeframe = tf;
-      document.getElementById("dashTfWeekly").classList.toggle("active", tf === "weekly");
-      document.getElementById("dashTfDaily").classList.toggle("active", tf === "daily");
       renderDashboard();
     }
 
     function renderDashboard() {
-      if (!window.TREND_ETF_DATA) {
-        document.getElementById("signalsGrid").innerHTML = `<div class="card">data_bundle.js가 없습니다. python fetch_data.py && python build_bundle.py 를 실행하세요.</div>`;
-        return;
-      }
-
+      if (!window.TREND_ETF_DATA) return;
       const cfg = activeState.config;
       const tf = cfg.timeframe || "weekly";
       const unit = tf === "weekly" ? "주" : "일";
 
       document.getElementById("dashTfWeekly").classList.toggle("active", tf === "weekly");
       document.getElementById("dashTfDaily").classList.toggle("active", tf === "daily");
-      document.getElementById("activeStratName").textContent = activeState.name || "추세추종 실전 전략";
+      document.getElementById("activeStratName").textContent = (activeState.slotId ? `#${activeState.slotId}. ` : "") + (activeState.name || "기본 추세추종");
 
       const dash = TrendEngine.getLiveDashboard(window.TREND_ETF_DATA, cfg);
       const snaps = dash.snapshots;
+      if (snaps.length) {
+        document.getElementById("summaryDatePill").textContent = `기준 ${snaps[0].latestDate}`;
+      }
 
-      const latestDates = snaps.map((s) => `${s.etfLabel}: ${s.latestDate}${s.isPartialWeek && tf === "weekly" ? " (진행중)" : ""}`).join(" · ");
-      document.getElementById("activeStratDesc").textContent = `${tf === "weekly" ? "주봉" : "일봉"} 기준 · 초기손절 ${cfg.atrMult}ATR(${cfg.atrPeriod}${unit}) · ${latestDates}`;
-
-      // Weight normalization across enabled assets
-      const enabledSnaps = snaps.filter((s) => s.enabled);
-      const totalW = enabledSnaps.reduce((a, b) => a + (b.weight || 0), 0) || 100;
-
-      let investedPct = 0;
-      enabledSnaps.forEach((s) => {
-        if (s.inPos) investedPct += (s.weight / totalW) * 100;
-      });
-      const cashPct = Math.max(0, 100 - investedPct);
-      document.getElementById("summaryExposurePill").textContent = `주식 노출 ${investedPct.toFixed(0)}% · 현금 파킹 ${cashPct.toFixed(0)}%`;
-
-      // Render Signal Cards
-      const grid = document.getElementById("signalsGrid");
-      grid.innerHTML = snaps.map((s) => {
-        const normW = s.enabled ? ((s.weight / totalW) * 100).toFixed(0) : 0;
+      document.getElementById("signalsGrid").innerHTML = snaps.map((s) => {
         const chgCls = s.changePct >= 0 ? "text-pos" : "text-neg";
         const posInfo = s.inPos
-          ? `진입 ${s.entryDate} (${fmtPrice(s.entryPrice, s.market)}) · 평가 <strong class="${s.unrealizedPct >= 0 ? "text-pos" : "text-neg"}">${fmtPct(s.unrealizedPct)}</strong> (${s.holdingBars}${unit} 보유)`
-          : `신규 진입 대기 · 돌파까지 <strong>${fmtPct(s.distToBreakoutPct)}</strong>`;
+          ? `진입 ${s.entryDate} (${fmtPrice(s.entryPrice, s.market)}) · <strong class="${s.unrealizedPct >= 0 ? "text-pos" : "text-neg"}">${fmtPct(s.unrealizedPct)}</strong>`
+          : `돌파까지 <strong>${fmtPct(s.distToBreakoutPct)}</strong>`;
 
-        const lowerTitle = s.inPos ? "유효 청산/손절선" : `${s.exitM}${unit} 신저가`;
+        const lowerTitle = s.inPos ? "손절선" : `${s.exitM}${unit} 저가`;
         const lowerVal = s.inPos ? s.effectiveStop : s.donchianLow;
 
         return `
@@ -701,14 +495,14 @@
             <div class="sc-head">
               <div class="sc-title">
                 <h3><span style="color:${s.color};">●</span> ${s.name}</h3>
-                <div class="sub">${s.etfLabel} (${s.execTicker}) · ${s.entryN}${unit}/${s.exitM}${unit} · 비중 ${normW}%</div>
+                <div class="sub">${s.etfLabel} (${s.execTicker}) · ${s.entryN}${unit}/${s.exitM}${unit}</div>
               </div>
               <span class="status-badge sb-${s.status}">${statusLabel(s.status)}</span>
             </div>
 
             <div class="price-row">
               <div class="price-main">${fmtPrice(s.currentPrice, s.market)}</div>
-              <div class="price-chg ${chgCls}">${fmtPct(s.changePct)} <span style="font-size:11px; color:var(--text-muted); font-weight:500;">(${s.latestDate})</span></div>
+              <div class="price-chg ${chgCls}">${fmtPct(s.changePct)}</div>
             </div>
 
             <div style="font-size:12px; color:var(--text-sub);">${posInfo}</div>
@@ -716,74 +510,89 @@
             <div class="gauge-box">
               <div class="gauge-labels">
                 <span>${lowerTitle}: ${fmtPrice(lowerVal, s.market)}</span>
-                <span>${s.entryN}${unit} 신고가: ${fmtPrice(s.donchianHigh, s.market)}</span>
+                <span>${s.entryN}${unit} 고가: ${fmtPrice(s.donchianHigh, s.market)}</span>
               </div>
               <div class="gauge-track">
                 <div class="gauge-thumb" style="left:${s.channelPosPct.toFixed(1)}%;"></div>
               </div>
               <div class="gauge-foot">
                 <span>손절여유 ${fmtPct(s.distToStopPct)}</span>
-                <span>ATR(${cfg.atrPeriod}): ${fmtPrice(s.atr, s.market)} (${s.atrPct.toFixed(1)}%)</span>
+                <span>ATR(${cfg.atrPeriod}): ${fmtPrice(s.atr, s.market)}</span>
               </div>
             </div>
 
             <div class="levels-grid">
               <div class="level-item">
-                <div class="lbl">돌파 매수 기준 (${s.entryN}${unit})</div>
+                <div class="lbl">돌파가 (${s.entryN}${unit})</div>
                 <div class="val text-pos">${fmtPrice(s.donchianHigh, s.market)}</div>
-                <div class="sub">현재가 대비 ${fmtPct(s.distToBreakoutPct)}</div>
+                <div class="sub">${fmtPct(s.distToBreakoutPct)}</div>
               </div>
               <div class="level-item">
-                <div class="lbl">${s.inPos ? "적용 스탑로스 (최우선)" : "진입 시 예상 2ATR 손절"}</div>
+                <div class="lbl">${s.inPos ? "유효 손절가" : "예상 2ATR 손절"}</div>
                 <div class="val text-neg">${fmtPrice(s.effectiveStop, s.market)}</div>
-                <div class="sub">현재가 대비 ${fmtPct(s.distToStopPct)}</div>
+                <div class="sub">${fmtPct(s.distToStopPct)}</div>
               </div>
             </div>
 
             <div class="sc-actions">
-              <button class="btn btn-primary" style="flex:1;" onclick="logTrade('${s.ticker}','BUY',${s.currentPrice},${s.effectiveStop || 0})">
-                <i class="fa-solid fa-plus"></i> 매수 기록
-              </button>
-              <button class="btn btn-outline" style="flex:1;" onclick="logTrade('${s.ticker}','SELL',${s.currentPrice},${s.effectiveStop || 0})">
-                <i class="fa-solid fa-check"></i> 청산 기록
-              </button>
+              <button class="btn btn-primary" style="flex:1;" onclick="logTrade('${s.ticker}','BUY',${s.currentPrice},${s.effectiveStop || 0})">매수 기록</button>
+              <button class="btn btn-outline" style="flex:1;" onclick="logTrade('${s.ticker}','SELL',${s.currentPrice},${s.effectiveStop || 0})">청산 기록</button>
             </div>
           </div>
         `;
       }).join("");
-
-      // Render Allocation Table
-      const capMan = Math.max(100, Number(document.getElementById("totalCapitalInput").value) || 10000);
-      let allocRows = "";
-      let usedMan = 0;
-
-      enabledSnaps.forEach((s) => {
-        const wPct = (s.weight / totalW) * 100;
-        const targetMan = s.inPos ? Math.round(capMan * (wPct / 100)) : 0;
-        usedMan += targetMan;
-        allocRows += `
-          <tr>
-            <td style="font-weight:700;">${s.name} <span style="color:var(--text-muted); font-size:11px;">(${s.execTicker})</span></td>
-            <td><span class="status-badge sb-${s.status}" style="padding:3px 7px; font-size:11px;">${s.status}</span></td>
-            <td>${s.inPos ? wPct.toFixed(1) + "%" : "0.0%"} <span style="color:var(--text-muted); font-size:10.5px;">(한도 ${wPct.toFixed(0)}%)</span></td>
-            <td style="font-weight:800; color:var(--accent-teal-dark);">${targetMan.toLocaleString()}만원</td>
-            <td class="text-neg">${fmtPrice(s.effectiveStop, s.market)}</td>
-          </tr>
-        `;
-      });
-
-      const cashMan = Math.max(0, capMan - usedMan);
-      allocRows += `
-        <tr style="background:#f8fafc;">
-          <td style="font-weight:800;"><i class="fa-solid fa-piggy-bank" style="color:var(--accent-amber);"></i> 현금 파킹 (KOFR · SGOV · RP)</td>
-          <td><span class="status-badge sb-CASH" style="padding:3px 7px; font-size:11px;">PARKING</span></td>
-          <td>${cashPct.toFixed(1)}%</td>
-          <td style="font-weight:800;">${cashMan.toLocaleString()}만원</td>
-          <td style="color:var(--text-muted);">연 ${cfg.cashRate ?? 3.0}% 가정</td>
-        </tr>
-      `;
-      document.getElementById("allocTableBody").innerHTML = allocRows;
     }
+
+    /* Strategy Modal */
+    async function openStrategyModal() {
+      try { slotsCache = JSON.parse(localStorage.getItem(LS_SLOTS_KEY) || "{}"); } catch (e) { slotsCache = {}; }
+      renderStrategyList();
+      document.getElementById("strategyModal").classList.add("open");
+      await syncFromCloud(true);
+      renderStrategyList();
+    }
+
+    function renderStrategyList() {
+      const listEl = document.getElementById("strategyModalList");
+      const items = [];
+      for (let i = 1; i <= 10; i++) {
+        const s = slotsCache[i];
+        if (s && s.config) {
+          const isCur = activeState.slotId === i;
+          const tfLbl = s.config.timeframe === "daily" ? "일봉" : "주봉";
+          items.push(`
+            <div class="slot-item ${isCur ? "active" : ""}" onclick="selectActiveSlot(${i})">
+              <div>
+                <div style="font-weight:800; font-size:13.5px;">#${i}. ${s.name}</div>
+                <div style="font-size:11.5px; color:var(--text-sub);">${tfLbl} · ${s.memo || "메모 없음"}</div>
+              </div>
+              <span style="font-size:12px; font-weight:700; color:var(--accent-teal);">${isCur ? "적용 중" : "선택"}</span>
+            </div>
+          `);
+        }
+      }
+      listEl.innerHTML = items.length
+        ? items.join("")
+        : `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13px;">백테스트에서 전략을 먼저 저장해 주세요.</div>`;
+    }
+
+    async function selectActiveSlot(id) {
+      const s = slotsCache[id];
+      if (!s || !s.config) return;
+      activeState = s;
+      localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(activeState));
+      closeStrategyModal();
+      renderDashboard();
+      showToast(`#${id}. ${s.name} 적용됨`);
+      try {
+        await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "save_slot", ...s, isActive: true }),
+        });
+      } catch (e) {}
+    }
+
+    function closeStrategyModal() { document.getElementById("strategyModal").classList.remove("open"); }
 
     /* Trade Journal */
     function loadJournal() {
@@ -791,7 +600,7 @@
       const list = raw ? JSON.parse(raw) : [];
       const body = document.getElementById("journalBody");
       if (list.length === 0) {
-        body.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">기록된 실전 매매 일지가 없습니다. 상단 카드의 [매수 기록] 또는 [청산 기록]을 눌러 기록하세요.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">기록 없음</td></tr>`;
         return;
       }
       body.innerHTML = list.slice(0, 30).map((r) => {
@@ -811,76 +620,36 @@
     }
 
     async function logTrade(ticker, side, price, stopPrice) {
-      const memo = prompt(`${ticker} ${side === "BUY" ? "매수" : "청산"} 메모를 입력하세요 (선택):`, activeState.config.timeframe === "weekly" ? "주봉 시그널" : "일봉 시그널");
+      const memo = prompt(`${ticker} ${side === "BUY" ? "매수" : "청산"} 메모:`, "");
       if (memo === null) return;
-
-      const entry = {
-        date: new Date().toISOString().slice(0, 10),
-        ticker,
-        side,
-        price,
-        stopPrice,
-        memo: memo.trim(),
-      };
-      const raw = localStorage.getItem(LS_JOURNAL_KEY);
-      const list = raw ? JSON.parse(raw) : [];
+      const entry = { date: new Date().toISOString().slice(0, 10), ticker, side, price, stopPrice, memo: memo.trim() };
+      const list = JSON.parse(localStorage.getItem(LS_JOURNAL_KEY) || "[]");
       list.unshift(entry);
       localStorage.setItem(LS_JOURNAL_KEY, JSON.stringify(list));
       loadJournal();
-
-      const gasUrl = getGasUrl();
-      if (gasUrl) {
-        try {
-          await fetch(gasUrl, {
-            method: "POST",
-            body: JSON.stringify({
-              action: "log_trade",
-              pin: localStorage.getItem(LS_GAS_PIN) || "",
-              ...entry,
-            }),
-          });
-          showToast("매매 일지 로컬 + 구글 시트 기록 완료!");
-          return;
-        } catch (e) {}
+      try {
+        await fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "log_trade", ...entry }) });
+        showToast("매매 일지 저장 완료");
+      } catch (e) {
+        showToast("로컬 저장 완료");
       }
-      showToast("매매 일지가 기록되었습니다.");
     }
 
     function clearJournal() {
-      if (!confirm("로컬 매매 일지를 모두 지울까요?")) return;
+      if (!confirm("로컬 매매 일지를 초기화할까요?")) return;
       localStorage.removeItem(LS_JOURNAL_KEY);
       loadJournal();
-      showToast("로컬 일지를 초기화했습니다.");
     }
 
-    /* Cloud Sync */
-    function openCloudModal() {
-      document.getElementById("gasUrlInput").value = getGasUrl();
-      document.getElementById("gasPinInput").value = localStorage.getItem(LS_GAS_PIN) || "";
-      document.getElementById("cloudModal").classList.add("open");
-    }
-
-    function closeCloudModal() {
-      document.getElementById("cloudModal").classList.remove("open");
-    }
-
-    function saveCloudConfig() {
-      localStorage.setItem(LS_GAS_URL, document.getElementById("gasUrlInput").value.trim());
-      localStorage.setItem(LS_GAS_PIN, document.getElementById("gasPinInput").value.trim());
-      closeCloudModal();
-      syncFromCloud();
-    }
-
-    async function syncFromCloud() {
-      const gasUrl = getGasUrl();
-      if (!gasUrl) {
-        openCloudModal();
-        return;
-      }
+    async function syncFromCloud(silent = false) {
       try {
-        const resp = await fetch(`${gasUrl}?action=get_all`);
+        const resp = await fetch(`${GAS_URL}?action=get_all`);
         const json = await resp.json();
         if (json.status === "ok") {
+          if (Array.isArray(json.slots)) {
+            json.slots.forEach((s) => { slotsCache[s.slotId] = s; });
+            localStorage.setItem(LS_SLOTS_KEY, JSON.stringify(slotsCache));
+          }
           if (json.activeSlot && json.activeSlot.config) {
             activeState = json.activeSlot;
             localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(activeState));
@@ -890,26 +659,21 @@
           }
           renderDashboard();
           loadJournal();
-          showToast("구글 시트와 동기화를 완료했습니다!");
+          if (!silent) showToast("동기화 완료");
         }
       } catch (e) {
-        showToast("구글 시트 동기화 실패: URL을 확인해 주세요.");
+        if (!silent) showToast("동기화 실패");
       }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const saved = localStorage.getItem(LS_ACTIVE_KEY);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.config) activeState = parsed;
-        } catch (e) {}
-      }
-      if (activeState.config && activeState.config.initialCapital) {
-        document.getElementById("totalCapitalInput").value = Math.round(activeState.config.initialCapital / 10000);
-      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_ACTIVE_KEY) || "null");
+        if (saved && saved.config) activeState = saved;
+      } catch (e) {}
       renderDashboard();
       loadJournal();
+      syncFromCloud(true);
     });
   </script>
 </body>
