@@ -5,9 +5,9 @@
     "market": "US",
     "leverage": 1,
     "filename": "QQQ.json",
-    "data_count": 6975,
+    "data_count": 6976,
     "start_date": "1999-03-10",
-    "end_date": "2026-11-30"
+    "end_date": "2026-12-01"
   },
   "SPY": {
     "name": "SPDR S&P 500 ETF (S&P500 1X)",
@@ -15,9 +15,9 @@
     "market": "US",
     "leverage": 1,
     "filename": "SPY.json",
-    "data_count": 8517,
+    "data_count": 8518,
     "start_date": "1993-01-29",
-    "end_date": "2026-11-30"
+    "end_date": "2026-12-01"
   },
   "069500.KS": {
     "name": "KODEX 200 (코스피200 1X)",
@@ -35,9 +35,9 @@
     "market": "US",
     "leverage": 2,
     "filename": "QLD.json",
-    "data_count": 5143,
+    "data_count": 5144,
     "start_date": "2006-06-21",
-    "end_date": "2026-11-30"
+    "end_date": "2026-12-01"
   },
   "SSO": {
     "name": "ProShares Ultra S&P500 (S&P500 2X)",
@@ -45,9 +45,9 @@
     "market": "US",
     "leverage": 2,
     "filename": "SSO.json",
-    "data_count": 5143,
+    "data_count": 5144,
     "start_date": "2006-06-21",
-    "end_date": "2026-11-30"
+    "end_date": "2026-12-01"
   },
   "122630.KS": {
     "name": "KODEX 레버리지 (코스피200 2X)",
@@ -65,8 +65,8 @@
     "market": "US",
     "leverage": 0,
     "filename": "SGOV.json",
-    "data_count": 1634,
+    "data_count": 1635,
     "start_date": "2020-06-01",
-    "end_date": "2026-11-30"
+    "end_date": "2026-12-01"
   }
 }
