@@ -42,7 +42,7 @@
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
-    html { scrollbar-gutter: stable; overflow-x: hidden; overscroll-behavior-y: contain; }
+    html { scrollbar-gutter: stable; }
     * {
       box-sizing: border-box;
       margin: 0;
@@ -55,8 +55,7 @@
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
-      overflow-x: hidden;
-      overscroll-behavior-y: contain;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
