@@ -541,6 +541,38 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    /* Fullscreen Chart Modal */
+    #fullscreenChartModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: #ffffff;
+      flex-direction: column;
+      padding: 12px 16px;
+    }
+    #fullscreenChartModal.open {
+      display: flex;
+    }
+
+    @media (max-width: 900px) and (orientation: portrait) {
+      #fullscreenChartModal.open {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        width: 100vh;
+        height: 100vw;
+        width: 100dvh;
+        height: 100dvw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+        padding: 10px 14px;
+      }
+      #fullscreenChartModal.open .chart-tab .chart-tab-text {
+        display: inline;
+      }
+    }
+
     @media (max-width: 1024px) {
       .config-grid { grid-template-columns: repeat(2, 1fr); }
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
@@ -555,7 +587,19 @@
       .nav-btn { padding: 7px 10px; }
       .nav-btn .nav-text { display: none; }
       .card { padding: 12px 13px; border-radius: 11px; }
-      .slots-bar { padding: 10px 13px; }
+      .slots-bar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        row-gap: 4px;
+        column-gap: 8px;
+        padding: 10px 13px;
+      }
+      .slots-title { display: contents; }
+      .slots-heading { grid-column: 1; grid-row: 1; font-size: 15px; font-weight: 700; }
+      .slot-actions { grid-column: 2; grid-row: 1; flex-wrap: nowrap; }
+      .slots-sub { grid-column: 1 / -1; grid-row: 2; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+      .slots-sub:empty { display: none; }
       .slot-actions .btn-text { display: none; }
       .slot-actions .btn { padding: 6px 10px; }
       .config-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -594,8 +638,8 @@
     <!-- Strategy Slots Header Bar -->
     <section class="card slots-bar">
       <div class="slots-title">
-        <span>전략 설정</span>
-        <span id="currentSlotLabel" style="font-size:12px; color:var(--text-muted); font-weight:600;"></span>
+        <span class="slots-heading">전략 설정</span>
+        <span id="currentSlotLabel" class="slots-sub" style="font-size:12px; color:var(--text-muted); font-weight:600;"></span>
       </div>
       <div class="slot-actions">
         <button class="btn btn-outline" onclick="resetDefaults()" title="초기화"><i class="fa-solid fa-rotate-left"></i> <span class="btn-text">초기화</span></button>
@@ -802,7 +846,7 @@
   </div>
 
   <!-- Fullscreen Chart Modal -->
-  <div id="fullscreenChartModal" style="display:none; position:fixed; inset:0; z-index:9998; background:#ffffff; flex-direction:column; padding:12px 16px;">
+  <div id="fullscreenChartModal">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <button class="chart-tab active" id="fsTabNav" onclick="switchFsChartMode('nav')"><i class="fa-solid fa-chart-line"></i> <span class="chart-tab-text">성장 곡선</span></button>
@@ -1026,7 +1070,7 @@
       activeChannelTicker = ticker;
       if (lastResult) {
         renderMainChart(lastResult);
-        if (document.getElementById("fullscreenChartModal").style.display === "flex") renderFullscreenChart();
+        if (document.getElementById("fullscreenChartModal").classList.contains("open")) renderFullscreenChart();
       }
     }
 
@@ -1217,17 +1261,52 @@
       mainChartInst = new Chart(ctx, buildChartConfig(res, currentChartMode));
     }
 
-    function openFullscreenChart() {
+    async function openFullscreenChart() {
       if (!lastResult) return;
-      document.getElementById("fullscreenChartModal").style.display = "flex";
+      const modal = document.getElementById("fullscreenChartModal");
+      modal.classList.add("open");
       document.body.style.overflow = "hidden";
-      renderFullscreenChart();
+
+      // On mobile, try native fullscreen + landscape orientation lock (falls back to CSS 90deg rotation in portrait)
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        try {
+          if (modal.requestFullscreen) await modal.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          }
+        } catch (e) {}
+      }
+
+      requestAnimationFrame(() => renderFullscreenChart());
     }
 
     function closeFullscreenChart() {
-      document.getElementById("fullscreenChartModal").style.display = "none";
+      const modal = document.getElementById("fullscreenChartModal");
+      modal.classList.remove("open");
       document.body.style.overflow = "";
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (e) {}
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      const modal = document.getElementById("fullscreenChartModal");
+      if (!document.fullscreenElement && modal.classList.contains("open") && window.matchMedia("(max-width: 900px)").matches) {
+        // Re-render to fit CSS rotated fallback or close if user exited native fullscreen via Back button
+        closeFullscreenChart();
+      } else if (modal.classList.contains("open")) {
+        setTimeout(() => renderFullscreenChart(), 120);
+      }
+    });
+
+    window.addEventListener("orientationchange", () => {
+      if (document.getElementById("fullscreenChartModal").classList.contains("open")) {
+        setTimeout(() => renderFullscreenChart(), 150);
+      }
+    });
 
     function switchFsChartMode(mode) {
       switchChartMode(mode);
@@ -1259,7 +1338,7 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && document.getElementById("fullscreenChartModal").style.display === "flex") {
+      if (e.key === "Escape" && document.getElementById("fullscreenChartModal").classList.contains("open")) {
         closeFullscreenChart();
       }
     });
