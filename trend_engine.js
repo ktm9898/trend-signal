@@ -131,6 +131,63 @@
     },
   };
 
+  function getDefaultAssetConfig(overrides) {
+    return Object.assign({
+      enabled: true,
+      weight: 100,
+      timeframe: "weekly",
+      entryN: 55,
+      exitM: 20,
+      use2x: false,
+      atrPeriod: 14,
+      atrMult: 2.0,
+      breakoutBasis: "close",
+      intradayStop: true,
+      useChandelier: true,
+      chandelierMult: 2.5,
+      chandelierActivatePct: 15,
+      useMaFilter: false,
+      maPeriod: 40,
+    }, overrides || {});
+  }
+
+  function resolveAssetConfig(assetCfg, globalCfg) {
+    const a = assetCfg || {};
+    const g = globalCfg || {};
+    const timeframe = a.timeframe || g.timeframe || "weekly";
+    return {
+      enabled: a.enabled !== undefined ? !!a.enabled : true,
+      weight: Number(a.weight ?? 100),
+      timeframe,
+      entryN: Math.max(2, Number(a.entryN ?? 55)),
+      exitM: Math.max(2, Number(a.exitM ?? 20)),
+      use2x: !!a.use2x,
+      atrPeriod: Math.max(2, Number(a.atrPeriod ?? g.atrPeriod ?? 14)),
+      atrMult: Math.max(0.5, Number(a.atrMult ?? g.atrMult ?? 2.0)),
+      breakoutBasis: a.breakoutBasis || g.breakoutBasis || "close",
+      intradayStop: a.intradayStop !== undefined ? a.intradayStop !== false : g.intradayStop !== false,
+      useChandelier: a.useChandelier !== undefined ? !!a.useChandelier : !!g.useChandelier,
+      chandelierMult: Math.max(0.5, Number(a.chandelierMult ?? g.chandelierMult ?? 2.5)),
+      chandelierActivatePct: Number(a.chandelierActivatePct ?? g.chandelierActivatePct ?? 15),
+      useMaFilter: a.useMaFilter !== undefined ? !!a.useMaFilter : !!g.useMaFilter,
+      maPeriod: Math.max(5, Number(a.maPeriod ?? g.maPeriod ?? (timeframe === "weekly" ? 40 : 200))),
+    };
+  }
+
+  function getSummaryTimeframe(config) {
+    const cfg = config || {};
+    const tfs = new Set();
+    for (const m of CORE_ASSETS) {
+      const a = cfg.assets && cfg.assets[m.ticker];
+      if (a && a.enabled) {
+        tfs.add(a.timeframe || cfg.timeframe || "weekly");
+      }
+    }
+    if (tfs.size === 0) return cfg.timeframe || "weekly";
+    if (tfs.size === 1) return Array.from(tfs)[0];
+    return "mixed";
+  }
+
   function getDefaultConfig() {
     return {
       name: "기본 추세추종",
@@ -151,9 +208,9 @@
       feePct: 0.1,
       initialCapital: 100000000,
       assets: {
-        QQQ: { enabled: true, weight: 100, entryN: 55, exitM: 20, use2x: false },
-        SPY: { enabled: true, weight: 100, entryN: 55, exitM: 20, use2x: false },
-        "069500.KS": { enabled: true, weight: 100, entryN: 40, exitM: 15, use2x: false },
+        QQQ: getDefaultAssetConfig({ entryN: 55, exitM: 20 }),
+        SPY: getDefaultAssetConfig({ entryN: 55, exitM: 20 }),
+        "069500.KS": getDefaultAssetConfig({ entryN: 40, exitM: 15 }),
       },
     };
   }
@@ -327,17 +384,18 @@
    * Returns bar-by-bar state, trade list, and latest live signal snapshot
    */
   function runAssetSignals(bars, assetCfg, globalCfg) {
-    const entryN = Math.max(2, Number(assetCfg.entryN) || 55);
-    const exitM = Math.max(2, Number(assetCfg.exitM) || 20);
-    const atrPeriod = Math.max(2, Number(globalCfg.atrPeriod) || 14);
-    const atrMult = Math.max(0.5, Number(globalCfg.atrMult) || 2.0);
-    const breakoutBasis = globalCfg.breakoutBasis || "close";
-    const intradayStop = globalCfg.intradayStop !== false;
-    const useChandelier = !!globalCfg.useChandelier;
-    const chandelierMult = Math.max(0.5, Number(globalCfg.chandelierMult) || 2.5);
-    const chandelierActivatePct = Number(globalCfg.chandelierActivatePct) || 0;
-    const useMaFilter = !!globalCfg.useMaFilter;
-    const maPeriod = Math.max(5, Number(globalCfg.maPeriod) || (globalCfg.timeframe === "weekly" ? 40 : 200));
+    const ac = resolveAssetConfig(assetCfg, globalCfg);
+    const entryN = ac.entryN;
+    const exitM = ac.exitM;
+    const atrPeriod = ac.atrPeriod;
+    const atrMult = ac.atrMult;
+    const breakoutBasis = ac.breakoutBasis;
+    const intradayStop = ac.intradayStop;
+    const useChandelier = ac.useChandelier;
+    const chandelierMult = ac.chandelierMult;
+    const chandelierActivatePct = ac.chandelierActivatePct;
+    const useMaFilter = ac.useMaFilter;
+    const maPeriod = ac.maPeriod;
 
     const ind = computeIndicators(bars, entryN, exitM, atrPeriod, maPeriod, breakoutBasis);
     const states = new Array(bars.length);
@@ -514,7 +572,8 @@
    * Build live signal snapshot for a single asset
    */
   function buildLiveSnapshot(assetMeta, bars, assetCfg, globalCfg) {
-    const res = runAssetSignals(bars, assetCfg, globalCfg);
+    const ac = resolveAssetConfig(assetCfg, globalCfg);
+    const res = runAssetSignals(bars, ac, globalCfg);
     const len = res.states.length;
     if (len === 0) return null;
 
@@ -523,10 +582,10 @@
     const lastBar = bars[len - 1];
 
     // Next-bar breakout / exit reference (including current latest bar for upcoming session!)
-    const entryN = Math.max(2, Number(assetCfg.entryN) || 55);
-    const exitM = Math.max(2, Number(assetCfg.exitM) || 20);
-    const basis = globalCfg.breakoutBasis || "close";
-    const atrMult = Math.max(0.5, Number(globalCfg.atrMult) || 2.0);
+    const entryN = ac.entryN;
+    const exitM = ac.exitM;
+    const basis = ac.breakoutBasis;
+    const atrMult = ac.atrMult;
 
     let nextDonchianHigh = -Infinity;
     for (let k = Math.max(0, len - entryN); k < len; k++) {
@@ -569,16 +628,22 @@
 
     return {
       ticker: assetMeta.ticker,
-      execTicker: assetCfg.use2x ? assetMeta.pair2x : assetMeta.ticker,
+      execTicker: ac.use2x ? assetMeta.pair2x : assetMeta.ticker,
       name: assetMeta.name,
-      etfLabel: assetCfg.use2x ? assetMeta.etf2xName : assetMeta.etfName,
+      etfLabel: ac.use2x ? assetMeta.etf2xName : assetMeta.etfName,
       market: assetMeta.market,
       color: assetMeta.color,
-      enabled: !!assetCfg.enabled,
-      weight: Number(assetCfg.weight) || 0,
+      enabled: ac.enabled,
+      weight: ac.weight,
+      timeframe: ac.timeframe,
       entryN,
       exitM,
-      use2x: !!assetCfg.use2x,
+      atrPeriod: ac.atrPeriod,
+      atrMult: ac.atrMult,
+      breakoutBasis: ac.breakoutBasis,
+      intradayStop: ac.intradayStop,
+      useChandelier: ac.useChandelier,
+      use2x: ac.use2x,
       status,
       inPos: last.inPos,
       latestDate: last.date,
@@ -614,21 +679,27 @@
    */
   function runPortfolioBacktest(rawDataMap, config, periodOpt) {
     const cfg = Object.assign(getDefaultConfig(), config || {});
-    const tf = cfg.timeframe || "weekly";
     const initialCapital = Math.max(100000, Number(cfg.initialCapital) || 100000000);
     const cashRate = Math.max(0, Number(cfg.cashRate) || 0) / 100;
     const feeRate = Math.max(0, Number(cfg.feePct) || 0) / 100;
     const sizingMode = cfg.sizingMode || "fixed";
     const riskPct = Math.max(0.2, Number(cfg.riskPct) || 2.0) / 100;
-    const atrMult = Math.max(0.5, Number(cfg.atrMult) || 2.0);
 
-    // 1. Identify enabled assets & normalize weights
+    // 1. Identify enabled assets & resolve per-asset configs
     const enabledMetas = CORE_ASSETS.filter((m) => cfg.assets && cfg.assets[m.ticker] && cfg.assets[m.ticker].enabled);
     if (enabledMetas.length === 0) {
       return { error: "최소 1개 이상의 지수를 활성화해 주세요." };
     }
 
-    let totalWeight = enabledMetas.reduce((acc, m) => acc + Math.max(0, Number(cfg.assets[m.ticker].weight) || 0), 0);
+    const resolvedAssets = {};
+    for (const m of enabledMetas) {
+      resolvedAssets[m.ticker] = resolveAssetConfig(cfg.assets[m.ticker], cfg);
+    }
+
+    const allWeekly = enabledMetas.every((m) => resolvedAssets[m.ticker].timeframe === "weekly");
+    const masterTf = allWeekly ? "weekly" : "daily";
+
+    let totalWeight = enabledMetas.reduce((acc, m) => acc + Math.max(0, Number(resolvedAssets[m.ticker].weight) || 0), 0);
     if (totalWeight <= 0) totalWeight = enabledMetas.length * 100;
 
     // 2. Prepare signal bars & execution bars for each enabled asset
@@ -637,7 +708,8 @@
     let latestCommonEnd = "9999-12-31";
 
     for (const meta of enabledMetas) {
-      const aCfg = cfg.assets[meta.ticker];
+      const aCfg = resolvedAssets[meta.ticker];
+      const assetTf = aCfg.timeframe;
       const sigRaw = rawDataMap[meta.ticker];
       const execTicker = aCfg.use2x ? meta.pair2x : meta.ticker;
       const execRaw = rawDataMap[execTicker];
@@ -649,8 +721,8 @@
         return { error: `${execTicker} 시세 데이터가 부족합니다.` };
       }
 
-      const sigBars = getBarsForTimeframe(sigRaw, tf);
-      const execBars = execTicker === meta.ticker ? sigBars : getBarsForTimeframe(execRaw, tf);
+      const sigBars = getBarsForTimeframe(sigRaw, assetTf);
+      const execBars = execTicker === meta.ticker ? sigBars : getBarsForTimeframe(execRaw, assetTf);
       const sigRes = runAssetSignals(sigBars, aCfg, cfg);
 
       // Find first warmed-up bar date
@@ -665,16 +737,56 @@
         : execBars[execBars.length - 1].date;
       if (assetEnd < latestCommonEnd) latestCommonEnd = assetEnd;
 
-      // Index maps by date (or weekKey for weekly)
+      // Valuation bars on master timeline & signal event map
       const sigMap = new Map();
-      const execMap = new Map();
-      for (let i = 0; i < sigRes.states.length; i++) {
-        const key = tf === "weekly" ? sigBars[i].weekKey : sigBars[i].date;
-        sigMap.set(key, sigRes.states[i]);
-      }
-      for (let i = 0; i < execBars.length; i++) {
-        const key = tf === "weekly" ? execBars[i].weekKey : execBars[i].date;
-        execMap.set(key, execBars[i]);
+      const valMap = new Map();
+      let valBars;
+      let timelineBars;
+
+      if (masterTf === "weekly") {
+        // Pure weekly mode (identical to legacy weekly timeline)
+        valBars = execBars;
+        timelineBars = sigBars;
+        const wExecMap = new Map();
+        for (let i = 0; i < execBars.length; i++) {
+          wExecMap.set(execBars[i].weekKey, execBars[i]);
+          valMap.set(execBars[i].weekKey, execBars[i]);
+        }
+        for (let i = 0; i < sigRes.states.length; i++) {
+          const wk = sigBars[i].weekKey;
+          sigMap.set(wk, { state: sigRes.states[i], execBar: wExecMap.get(wk) });
+        }
+      } else {
+        // Daily master timeline (all daily OR mixed daily + weekly)
+        const dailyExecBars = unpackCandles(execRaw);
+        const dailySigBars = unpackCandles(sigRaw);
+        valBars = dailyExecBars;
+        timelineBars = dailySigBars;
+        for (let i = 0; i < dailyExecBars.length; i++) {
+          valMap.set(dailyExecBars[i].date, dailyExecBars[i]);
+        }
+
+        if (assetTf === "daily") {
+          for (let i = 0; i < sigRes.states.length; i++) {
+            const dKey = sigBars[i].date;
+            sigMap.set(dKey, { state: sigRes.states[i], execBar: valMap.get(dKey) });
+          }
+        } else {
+          // Weekly asset mapped onto daily master timeline
+          const wExecMap = new Map();
+          for (let i = 0; i < execBars.length; i++) {
+            wExecMap.set(execBars[i].weekKey, execBars[i]);
+          }
+          for (let i = 0; i < sigRes.states.length; i++) {
+            const st = sigRes.states[i];
+            if (!st.action) continue;
+            const wBar = sigBars[i];
+            const wExec = wExecMap.get(wBar.weekKey);
+            const isOpenExec = st.action === "BUY" || st.action === "EXIT" || !aCfg.intradayStop;
+            const eventDate = isOpenExec ? (wBar.startDate || wBar.date) : wBar.date;
+            sigMap.set(eventDate, { state: st, execBar: wExec || valMap.get(eventDate) });
+          }
+        }
       }
 
       assetData[meta.ticker] = {
@@ -684,9 +796,11 @@
         weightNorm: (Math.max(0, Number(aCfg.weight) || 0) / totalWeight),
         sigBars,
         execBars,
+        valBars,
+        timelineBars,
         sigRes,
         sigMap,
-        execMap,
+        valMap,
       };
     }
 
@@ -710,10 +824,10 @@
     const keyToDate = new Map();
     for (const meta of enabledMetas) {
       const ad = assetData[meta.ticker];
-      for (let i = 0; i < ad.sigBars.length; i++) {
-        const b = ad.sigBars[i];
+      for (let i = 0; i < ad.timelineBars.length; i++) {
+        const b = ad.timelineBars[i];
         if (b.date >= simStartDate && b.date <= simEndDate) {
-          const key = tf === "weekly" ? b.weekKey : b.date;
+          const key = masterTf === "weekly" ? b.weekKey : b.date;
           const prevDate = keyToDate.get(key);
           if (!prevDate || b.date > prevDate) keyToDate.set(key, b.date);
         }
@@ -745,14 +859,13 @@
 
     // Benchmark trackers (normalized to initialCapital)
     const benchStartPrices = {};
-    const benchLastPrices = {};
     for (const m of CORE_ASSETS) {
       const bRaw = rawDataMap[m.ticker];
       if (bRaw) {
-        const bBars = getBarsForTimeframe(bRaw, tf);
+        const bBars = getBarsForTimeframe(bRaw, masterTf);
         const bMap = new Map();
         for (let i = 0; i < bBars.length; i++) {
-          bMap.set(tf === "weekly" ? bBars[i].weekKey : bBars[i].date, bBars[i].close);
+          bMap.set(masterTf === "weekly" ? bBars[i].weekKey : bBars[i].date, bBars[i].close);
         }
         benchStartPrices[m.ticker] = { map: bMap, start: null, last: null };
       }
@@ -783,13 +896,13 @@
       // Update latest execution prices
       for (const meta of enabledMetas) {
         const ad = assetData[meta.ticker];
-        const eb = ad.execMap.get(key);
-        if (eb) lastPrice[meta.ticker] = eb.close;
+        const vb = ad.valMap.get(key);
+        if (vb) lastPrice[meta.ticker] = vb.close;
         else if (lastPrice[meta.ticker] == null) {
           // Find nearest prior exec price
-          for (let k = ad.execBars.length - 1; k >= 0; k--) {
-            if (ad.execBars[k].date <= dateStr) {
-              lastPrice[meta.ticker] = ad.execBars[k].close;
+          for (let k = ad.valBars.length - 1; k >= 0; k--) {
+            if (ad.valBars[k].date <= dateStr) {
+              lastPrice[meta.ticker] = ad.valBars[k].close;
               break;
             }
           }
@@ -799,8 +912,9 @@
       // First process EXITS to free up cash
       for (const meta of enabledMetas) {
         const ad = assetData[meta.ticker];
-        const st = ad.sigMap.get(key);
-        const eb = ad.execMap.get(key);
+        const sigEntry = ad.sigMap.get(key);
+        const st = sigEntry ? sigEntry.state : null;
+        const eb = sigEntry ? sigEntry.execBar : ad.valMap.get(key);
         const h = holdings[meta.ticker];
         if (!st || !h) continue;
 
@@ -820,6 +934,7 @@
             ticker: meta.ticker,
             execTicker: ad.execTicker,
             name: meta.name,
+            timeframe: ad.cfg.timeframe,
             entryDate: h.entryDate,
             exitDate: dateStr,
             entryPrice: h.entryPrice,
@@ -841,18 +956,19 @@
         }
       }
 
-      // Next process ENTRIES (or inherit already-active trend on first bar? Standard: wait for fresh signal OR enter if already inPos on bar 0 -> let's only enter on fresh BUY signal for clean realistic backtest)
+      // Next process ENTRIES
       for (const meta of enabledMetas) {
         const ad = assetData[meta.ticker];
-        const st = ad.sigMap.get(key);
+        const sigEntry = ad.sigMap.get(key);
+        const st = sigEntry ? sigEntry.state : null;
         if (!st || holdings[meta.ticker]) continue;
 
         if (st.action === "BUY" && lastPrice[meta.ticker] > 0) {
-          const eb = ad.execMap.get(key);
+          const eb = sigEntry.execBar || ad.valMap.get(key);
           const buyPrice = eb && eb.open > 0 ? eb.open : lastPrice[meta.ticker];
           let targetWeight = ad.weightNorm;
           if (sizingMode === "atr_risk" && st.atr > 0 && st.close > 0) {
-            const stopDistPct = (atrMult * st.atr) / st.close;
+            const stopDistPct = (ad.cfg.atrMult * st.atr) / st.close;
             if (stopDistPct > 0.005) {
               targetWeight = Math.min(ad.weightNorm, riskPct / stopDistPct);
             }
@@ -934,7 +1050,7 @@
       ? barReturns.reduce((a, b) => a + Math.pow(b - meanR, 2), 0) / (barReturns.length - 1)
       : 0;
     const stdR = Math.sqrt(varR);
-    const periodsPerYear = tf === "weekly" ? 52 : 252;
+    const periodsPerYear = masterTf === "weekly" ? 52 : 252;
     const rfPerBar = cashRate / periodsPerYear;
     const sharpe = stdR > 0 ? ((meanR - rfPerBar) / stdR) * Math.sqrt(periodsPerYear) : 0;
 
@@ -973,12 +1089,14 @@
       assetCharts[meta.ticker] = {
         meta,
         execTicker: ad.execTicker,
+        timeframe: ad.cfg.timeframe,
         states: ad.sigRes.states.filter((s) => s.date >= simStartDate && s.date <= simEndDate),
       };
     }
 
     return {
       config: cfg,
+      masterTimeframe: masterTf,
       startDate: equityCurve[0].date,
       endDate: equityCurve[equityCurve.length - 1].date,
       years,
@@ -1016,20 +1134,13 @@
    */
   function getLiveDashboard(rawDataMap, config) {
     const cfg = Object.assign(getDefaultConfig(), config || {});
-    const tf = cfg.timeframe || "weekly";
     const snapshots = [];
 
     for (const meta of CORE_ASSETS) {
       const raw = rawDataMap[meta.ticker];
       if (!raw || !raw.candles) continue;
-      const bars = getBarsForTimeframe(raw, tf);
-      const aCfg = (cfg.assets && cfg.assets[meta.ticker]) || {
-        enabled: true,
-        weight: 33,
-        entryN: 55,
-        exitM: 20,
-        use2x: false,
-      };
+      const aCfg = resolveAssetConfig(cfg.assets && cfg.assets[meta.ticker], cfg);
+      const bars = getBarsForTimeframe(raw, aCfg.timeframe);
       const snap = buildLiveSnapshot(meta, bars, aCfg, cfg);
       if (snap) snapshots.push(snap);
     }
@@ -1040,6 +1151,9 @@
   global.TrendEngine = {
     CORE_ASSETS,
     STRATEGY_PRESETS,
+    getDefaultAssetConfig,
+    resolveAssetConfig,
+    getSummaryTimeframe,
     getDefaultConfig,
     unpackCandles,
     resampleToWeekly,

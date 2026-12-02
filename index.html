@@ -523,11 +523,11 @@
     function renderDashboard() {
       if (!window.TREND_ETF_DATA) return;
       const cfg = activeState.config;
-      const tf = cfg.timeframe || "weekly";
-      const unit = tf === "weekly" ? "주" : "일";
+      const sumTf = TrendEngine.getSummaryTimeframe(cfg);
+      const sumTfLbl = sumTf === "daily" ? "일봉" : (sumTf === "mixed" ? "혼합" : "주봉");
 
       document.getElementById("activeStratName").textContent = (activeState.slotId ? `#${activeState.slotId}. ` : "") + (activeState.name || "기본 추세추종");
-      document.getElementById("activeStratTf").textContent = `(${tf === "weekly" ? "주봉" : "일봉"})`;
+      document.getElementById("activeStratTf").textContent = `(${sumTfLbl})`;
 
       const startDate = document.getElementById("heroStartDate").value || getDefaultStartDate();
       const todayMs = Date.now();
@@ -563,6 +563,8 @@
 
       // Render Signal Cards
       document.getElementById("signalsGrid").innerHTML = snaps.map((s) => {
+        const unit = s.timeframe === "daily" ? "일" : "주";
+        const tfLbl = s.timeframe === "daily" ? "일봉" : "주봉";
         const chgCls = s.changePct >= 0 ? "text-pos" : "text-neg";
         const posInfo = s.inPos
           ? `진입 ${s.entryDate} (${fmtPrice(s.entryPrice, s.market)}) · <strong class="${s.unrealizedPct >= 0 ? "text-pos" : "text-neg"}">${fmtPct(s.unrealizedPct)}</strong>`
@@ -576,7 +578,7 @@
             <div class="sc-head">
               <div class="sc-title">
                 <h3><span style="color:${s.color};">●</span> ${s.name}</h3>
-                <div class="sub">${s.etfLabel} (${s.execTicker}) · ${s.entryN}${unit}/${s.exitM}${unit}</div>
+                <div class="sub">${s.etfLabel} (${s.execTicker}) · ${tfLbl} · ${s.entryN}${unit}/${s.exitM}${unit}</div>
               </div>
               <span class="status-badge sb-${s.status}">${statusLabel(s.status)}</span>
             </div>
@@ -598,7 +600,7 @@
               </div>
               <div class="gauge-foot">
                 <span>손절여유 ${fmtPct(s.distToStopPct)}</span>
-                <span>ATR(${cfg.atrPeriod}): ${fmtPrice(s.atr, s.market)}</span>
+                <span>ATR(${s.atrPeriod}): ${fmtPrice(s.atr, s.market)}</span>
               </div>
             </div>
 
@@ -609,7 +611,7 @@
                 <div class="sub">${fmtPct(s.distToBreakoutPct)}</div>
               </div>
               <div class="level-item">
-                <div class="lbl">${s.inPos ? "유효 손절가" : "예상 2ATR 손절"}</div>
+                <div class="lbl">${s.inPos ? "유효 손절가" : `예상 ${s.atrMult}ATR 손절`}</div>
                 <div class="val text-neg">${fmtPrice(s.effectiveStop, s.market)}</div>
                 <div class="sub">${fmtPct(s.distToStopPct)}</div>
               </div>
@@ -693,7 +695,8 @@
         const s = slotsCache[i];
         if (s && s.config) {
           const isCur = activeState.slotId === i;
-          const tfLbl = s.config.timeframe === "daily" ? "일봉" : "주봉";
+          const sumTf = TrendEngine.getSummaryTimeframe(s.config);
+          const tfLbl = sumTf === "daily" ? "일봉" : (sumTf === "mixed" ? "혼합" : "주봉");
           items.push(`
             <div class="slot-item ${isCur ? "active" : ""}" onclick="selectActiveSlot(${i})">
               <div>

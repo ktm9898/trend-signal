@@ -174,10 +174,26 @@
     .btn-outline { background: #fff; border-color: var(--card-border); color: var(--text-sub); }
     .btn-outline:hover { background: var(--bg-subtle); color: var(--text-main); }
 
-    /* Form Grid */
+    /* Form Grid (Common Settings Bottom Bar) */
+    .common-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .common-bar-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .config-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
     }
 
@@ -261,31 +277,45 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* Asset Cards */
+    /* Asset Cards (Vertical Stack) */
     .assets-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .asset-box {
       border: 1.5px solid var(--card-border);
       border-radius: 10px;
-      padding: 11px 13px;
+      padding: 11px 14px;
       background: var(--bg-base);
+      transition: border-color 0.15s, background 0.15s;
     }
 
     .asset-box.enabled { background: #fff; border-color: rgba(13, 148, 136, 0.45); }
-    .asset-box.disabled { opacity: 0.52; }
+    .asset-box.disabled { opacity: 0.62; padding: 9px 14px; }
+    .asset-box.disabled .asset-box-head { margin-bottom: 0; }
+    .asset-box.disabled .asset-inputs { display: none; }
 
     .asset-box-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .asset-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .asset-head-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .asset-check {
@@ -298,28 +328,48 @@
     }
 
     .asset-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent-teal); }
-    .asset-sub { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+    .asset-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 700;
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .seg-sm {
+      height: 30px;
+      padding: 2px;
+      border-radius: 7px;
+    }
+    .seg-sm button {
+      padding: 0 10px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
 
     .asset-inputs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(105px, 1.15fr) minmax(105px, 1.15fr) minmax(210px, 2.2fr);
       gap: 8px;
       align-items: end;
     }
 
     .lev-pill {
-      height: 36px;
-      display: flex;
+      height: 30px;
+      padding: 0 11px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       background: var(--bg-subtle);
-      border-radius: 8px;
-      font-size: 12px;
+      border-radius: 7px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-sub);
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
     }
 
     .lev-pill.on { background: rgba(13, 148, 136, 0.14); color: var(--accent-teal-dark); }
@@ -492,9 +542,10 @@
     .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 1024px) {
-      .config-grid { grid-template-columns: repeat(3, 1fr); }
+      .config-grid { grid-template-columns: repeat(2, 1fr); }
       .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-      .assets-grid { grid-template-columns: 1fr; }
+      .asset-inputs { grid-template-columns: repeat(4, 1fr); }
+      .asset-field-chandelier { grid-column: span 2; }
     }
 
     @media (max-width: 640px) {
@@ -508,9 +559,11 @@
       .slot-actions .btn-text { display: none; }
       .slot-actions .btn { padding: 6px 10px; }
       .config-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .assets-grid { gap: 8px; margin-top: 10px; padding-top: 10px; }
+      .assets-grid { gap: 8px; }
       .asset-box { padding: 10px 11px; }
-      .asset-inputs { gap: 6px; }
+      .asset-box.disabled { padding: 8px 11px; }
+      .asset-inputs { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+      .asset-field-chandelier { grid-column: span 2; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .kpi-card { padding: 10px 11px; }
       .kpi-value { font-size: 16px; }
@@ -553,91 +606,46 @@
 
     <!-- Control Panel -->
     <section class="card">
-      <div class="config-grid">
-        <div class="field">
-          <label>주기</label>
-          <div class="seg-toggle">
-            <button id="tfWeekly" class="active" onclick="setTimeframe('weekly')">주봉</button>
-            <button id="tfDaily" onclick="setTimeframe('daily')">일봉</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>기간</label>
-          <select id="periodSelect" onchange="toggleCustomDates(); runSimulation()">
-            <option value="10" selected>10년</option>
-            <option value="max">전체</option>
-            <option value="15">15년</option>
-            <option value="5">5년</option>
-            <option value="3">3년</option>
-            <option value="custom">직접 입력</option>
-          </select>
-        </div>
-        <div class="field" id="customStartWrap" style="display:none;">
-          <label>시작일</label>
-          <input type="date" id="customStart" value="2016-01-01" onchange="runSimulation()">
-        </div>
-        <div class="field" id="customEndWrap" style="display:none;">
-          <label>종료일</label>
-          <input type="date" id="customEnd" onchange="runSimulation()">
-        </div>
-        <div class="field">
-          <label>초기금 (만원)</label>
-          <input type="number" id="initialCapitalMan" value="10000" min="100" step="100" onchange="runSimulation()">
-        </div>
-        <div class="field">
-          <label>현금이율 (%)</label>
-          <input type="number" id="cashRate" value="3.0" min="0" max="10" step="0.5" onchange="runSimulation()">
-        </div>
-        <div class="field">
-          <label>수수료 (%)</label>
-          <input type="number" id="feePct" value="0.1" min="0" max="1" step="0.05" onchange="runSimulation()">
-        </div>
+      <!-- Top: Per-Index Strategy Cards (Vertical Stack) -->
+      <div class="assets-grid" id="assetsGrid"></div>
 
-        <div class="field">
-          <label>ATR기간</label>
-          <input type="number" id="atrPeriod" value="14" min="5" max="50" onchange="runSimulation()">
-        </div>
-        <div class="field">
-          <label>손절</label>
-          <div class="unit-box">
-            <input type="number" id="atrMult" value="2.0" min="0.5" max="5" step="0.5" onchange="runSimulation()">
-            <span>배</span>
-          </div>
-        </div>
-        <div class="field">
-          <label>돌파기준</label>
-          <select id="breakoutBasis" onchange="runSimulation()">
-            <option value="close" selected>종가</option>
-            <option value="high">고가·저가</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>손절방식</label>
-          <select id="intradayStop" onchange="runSimulation()">
-            <option value="true" selected>장중터치</option>
-            <option value="false">종가마감</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>샹들리에 (배수/발동)</label>
-          <div style="display:flex; gap:4px;">
-            <select id="useChandelier" style="width:34%; padding:0 4px;" onchange="runSimulation()">
-              <option value="false">OFF</option>
-              <option value="true" selected>ON</option>
+      <!-- Bottom: Common Simulation Settings -->
+      <div class="common-bar">
+        <div class="common-bar-label"><i class="fa-solid fa-sliders"></i> 공통 시뮬레이션 조건</div>
+        <div class="config-grid">
+          <div class="field">
+            <label>기간</label>
+            <select id="periodSelect" onchange="toggleCustomDates(); runSimulation()">
+              <option value="10" selected>10년</option>
+              <option value="max">전체</option>
+              <option value="15">15년</option>
+              <option value="5">5년</option>
+              <option value="3">3년</option>
+              <option value="custom">직접 입력</option>
             </select>
-            <div class="unit-box" style="width:33%; padding:0 5px;">
-              <input type="number" id="chandelierMult" value="2.5" min="1" max="5" step="0.5" onchange="runSimulation()">
-              <span>배</span>
-            </div>
-            <div class="unit-box" style="width:33%; padding:0 5px;">
-              <input type="number" id="chandelierActivatePct" value="15" min="0" max="100" step="5" onchange="runSimulation()">
-              <span>%</span>
-            </div>
+          </div>
+          <div class="field" id="customStartWrap" style="display:none;">
+            <label>시작일</label>
+            <input type="date" id="customStart" value="2016-01-01" onchange="runSimulation()">
+          </div>
+          <div class="field" id="customEndWrap" style="display:none;">
+            <label>종료일</label>
+            <input type="date" id="customEnd" onchange="runSimulation()">
+          </div>
+          <div class="field">
+            <label>초기금 (만원)</label>
+            <input type="number" id="initialCapitalMan" value="10000" min="100" step="100" onchange="runSimulation()">
+          </div>
+          <div class="field">
+            <label>현금이율 (%)</label>
+            <input type="number" id="cashRate" value="3.0" min="0" max="10" step="0.5" onchange="runSimulation()">
+          </div>
+          <div class="field">
+            <label>수수료 (%)</label>
+            <input type="number" id="feePct" value="0.1" min="0" max="1" step="0.05" onchange="runSimulation()">
           </div>
         </div>
       </div>
-
-      <div class="assets-grid" id="assetsGrid"></div>
     </section>
 
     <!-- 1-Row KPIs -->
@@ -723,6 +731,10 @@
       <div id="panelPrices" style="display:none;">
         <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap;">
           <select id="priceViewerTicker" onchange="renderPriceViewer()" style="width:auto; height:34px; padding:0 10px; border:1px solid var(--card-border); border-radius:8px; font-size:12.5px; font-weight:600;"></select>
+          <select id="priceViewerTf" onchange="renderPriceViewer()" style="width:auto; height:34px; padding:0 10px; border:1px solid var(--card-border); border-radius:8px; font-size:12.5px; font-weight:600;">
+            <option value="weekly" selected>주봉</option>
+            <option value="daily">일봉</option>
+          </select>
           <select id="priceViewerCount" onchange="renderPriceViewer()" style="width:auto; height:34px; padding:0 10px; border:1px solid var(--card-border); border-radius:8px; font-size:12.5px; font-weight:600;">
             <option value="60" selected>최근 60봉</option>
             <option value="150">최근 150봉</option>
@@ -846,17 +858,32 @@
 
     function renderAssetCards() {
       const grid = document.getElementById("assetsGrid");
-      const unit = currentConfig.timeframe === "weekly" ? "주" : "일";
       grid.innerHTML = TrendEngine.CORE_ASSETS.map((m) => {
-        const ac = currentConfig.assets[m.ticker] || { enabled: true, weight: 100, entryN: 55, exitM: 20, use2x: false };
+        const ac = TrendEngine.resolveAssetConfig(currentConfig.assets && currentConfig.assets[m.ticker], currentConfig);
+        currentConfig.assets[m.ticker] = ac;
+        const unit = ac.timeframe === "weekly" ? "주" : "일";
         return `
           <div class="asset-box ${ac.enabled ? "enabled" : "disabled"}">
             <div class="asset-box-head">
-              <label class="asset-check">
-                <input type="checkbox" ${ac.enabled ? "checked" : ""} onchange="updateAssetField('${m.ticker}','enabled',this.checked)">
-                <span style="color:${m.color};">●</span> ${m.name}
-              </label>
-              <span class="asset-sub">${ac.use2x ? m.etf2xName : m.etfName}</span>
+              <div class="asset-head-left">
+                <label class="asset-check">
+                  <input type="checkbox" ${ac.enabled ? "checked" : ""} onchange="updateAssetField('${m.ticker}','enabled',this.checked)">
+                  <span style="color:${m.color};">●</span> ${m.name}
+                </label>
+                <span class="asset-sub">${ac.use2x ? m.etf2xName : m.etfName}</span>
+                ${ac.enabled ? "" : '<span style="font-size:11px; color:var(--text-muted); font-weight:600;">미사용</span>'}
+              </div>
+              ${ac.enabled ? `
+                <div class="asset-head-controls">
+                  <div class="seg-toggle seg-sm">
+                    <button type="button" class="${ac.timeframe === "weekly" ? "active" : ""}" onclick="updateAssetField('${m.ticker}','timeframe','weekly')">주봉</button>
+                    <button type="button" class="${ac.timeframe === "daily" ? "active" : ""}" onclick="updateAssetField('${m.ticker}','timeframe','daily')">일봉</button>
+                  </div>
+                  <div class="lev-pill ${ac.use2x ? "on" : ""}" onclick="updateAssetField('${m.ticker}','use2x',${!ac.use2x})" title="레버리지 전환">
+                    ${ac.use2x ? "2X" : "1X"}
+                  </div>
+                </div>
+              ` : ""}
             </div>
             <div class="asset-inputs">
               <div class="field">
@@ -868,9 +895,45 @@
                 <input type="number" value="${ac.exitM}" min="3" max="100" onchange="updateAssetField('${m.ticker}','exitM',Number(this.value))">
               </div>
               <div class="field">
-                <label>레버리지</label>
-                <div class="lev-pill ${ac.use2x ? "on" : ""}" onclick="updateAssetField('${m.ticker}','use2x',${!ac.use2x})">
-                  ${ac.use2x ? "2X" : "1X"}
+                <label>ATR기간</label>
+                <input type="number" value="${ac.atrPeriod}" min="5" max="50" onchange="updateAssetField('${m.ticker}','atrPeriod',Number(this.value))">
+              </div>
+              <div class="field">
+                <label>손절</label>
+                <div class="unit-box">
+                  <input type="number" value="${ac.atrMult}" min="0.5" max="5" step="0.5" onchange="updateAssetField('${m.ticker}','atrMult',Number(this.value))">
+                  <span>배</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>돌파기준</label>
+                <select onchange="updateAssetField('${m.ticker}','breakoutBasis',this.value)">
+                  <option value="close" ${ac.breakoutBasis === "close" ? "selected" : ""}>종가</option>
+                  <option value="high" ${ac.breakoutBasis === "high" ? "selected" : ""}>고가·저가</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>손절방식</label>
+                <select onchange="updateAssetField('${m.ticker}','intradayStop',this.value === 'true')">
+                  <option value="true" ${ac.intradayStop ? "selected" : ""}>장중터치</option>
+                  <option value="false" ${!ac.intradayStop ? "selected" : ""}>종가마감</option>
+                </select>
+              </div>
+              <div class="field asset-field-chandelier">
+                <label>샹들리에 (배수/발동)</label>
+                <div style="display:flex; gap:4px;">
+                  <select style="width:34%; padding:0 4px;" onchange="updateAssetField('${m.ticker}','useChandelier',this.value === 'true')">
+                    <option value="false" ${!ac.useChandelier ? "selected" : ""}>OFF</option>
+                    <option value="true" ${ac.useChandelier ? "selected" : ""}>ON</option>
+                  </select>
+                  <div class="unit-box" style="width:33%; padding:0 5px;">
+                    <input type="number" value="${ac.chandelierMult}" min="1" max="5" step="0.5" onchange="updateAssetField('${m.ticker}','chandelierMult',Number(this.value))">
+                    <span>배</span>
+                  </div>
+                  <div class="unit-box" style="width:33%; padding:0 5px;">
+                    <input type="number" value="${ac.chandelierActivatePct}" min="0" max="100" step="5" onchange="updateAssetField('${m.ticker}','chandelierActivatePct',Number(this.value))">
+                    <span>%</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -880,38 +943,28 @@
     }
 
     function updateAssetField(ticker, field, val) {
+      if (!currentConfig.assets) currentConfig.assets = {};
       if (!currentConfig.assets[ticker]) {
-        currentConfig.assets[ticker] = { enabled: true, weight: 100, entryN: 55, exitM: 20, use2x: false };
+        currentConfig.assets[ticker] = TrendEngine.resolveAssetConfig(null, currentConfig);
       }
       currentConfig.assets[ticker][field] = val;
       currentConfig.assets[ticker].weight = 100;
+      currentConfig.timeframe = TrendEngine.getSummaryTimeframe(currentConfig);
       renderAssetCards();
       runSimulation();
-    }
-
-    function setTimeframe(tf) {
-      currentConfig.timeframe = tf;
-      document.getElementById("tfWeekly").classList.toggle("active", tf === "weekly");
-      document.getElementById("tfDaily").classList.toggle("active", tf === "daily");
-      renderAssetCards();
-      runSimulation();
-      renderPriceViewer();
     }
 
     function syncFormFromConfig(cfg) {
-      currentConfig = JSON.parse(JSON.stringify(cfg));
-      document.getElementById("tfWeekly").classList.toggle("active", cfg.timeframe === "weekly");
-      document.getElementById("tfDaily").classList.toggle("active", cfg.timeframe === "daily");
-      document.getElementById("initialCapitalMan").value = Math.round((cfg.initialCapital || 100000000) / 10000);
-      document.getElementById("cashRate").value = cfg.cashRate ?? 3.0;
-      document.getElementById("feePct").value = cfg.feePct ?? 0.1;
-      document.getElementById("atrPeriod").value = cfg.atrPeriod ?? 14;
-      document.getElementById("atrMult").value = cfg.atrMult ?? 2.0;
-      document.getElementById("breakoutBasis").value = cfg.breakoutBasis || "close";
-      document.getElementById("intradayStop").value = String(cfg.intradayStop !== false);
-      document.getElementById("useChandelier").value = String(!!cfg.useChandelier);
-      document.getElementById("chandelierMult").value = cfg.chandelierMult ?? 2.5;
-      document.getElementById("chandelierActivatePct").value = cfg.chandelierActivatePct ?? 15;
+      const cloned = JSON.parse(JSON.stringify(cfg || TrendEngine.getDefaultConfig()));
+      if (!cloned.assets) cloned.assets = {};
+      TrendEngine.CORE_ASSETS.forEach((m) => {
+        cloned.assets[m.ticker] = TrendEngine.resolveAssetConfig(cloned.assets[m.ticker], cloned);
+      });
+      cloned.timeframe = TrendEngine.getSummaryTimeframe(cloned);
+      currentConfig = cloned;
+      document.getElementById("initialCapitalMan").value = Math.round((cloned.initialCapital || 100000000) / 10000);
+      document.getElementById("cashRate").value = cloned.cashRate ?? 3.0;
+      document.getElementById("feePct").value = cloned.feePct ?? 0.1;
       renderAssetCards();
     }
 
@@ -919,15 +972,9 @@
       currentConfig.initialCapital = Math.max(100, Number(document.getElementById("initialCapitalMan").value) || 10000) * 10000;
       currentConfig.cashRate = Number(document.getElementById("cashRate").value) || 0;
       currentConfig.feePct = Number(document.getElementById("feePct").value) || 0;
-      currentConfig.atrPeriod = Number(document.getElementById("atrPeriod").value) || 14;
-      currentConfig.atrMult = Number(document.getElementById("atrMult").value) || 2.0;
-      currentConfig.breakoutBasis = document.getElementById("breakoutBasis").value;
-      currentConfig.intradayStop = document.getElementById("intradayStop").value === "true";
-      currentConfig.useChandelier = document.getElementById("useChandelier").value === "true";
-      currentConfig.chandelierMult = Number(document.getElementById("chandelierMult").value) || 2.5;
-      currentConfig.chandelierActivatePct = Number(document.getElementById("chandelierActivatePct").value) || 0;
       currentConfig.useMaFilter = false;
       currentConfig.sizingMode = "fixed";
+      currentConfig.timeframe = TrendEngine.getSummaryTimeframe(currentConfig);
       Object.values(currentConfig.assets || {}).forEach((a) => { a.weight = 100; });
       return currentConfig;
     }
@@ -1160,8 +1207,9 @@
         const keys = Object.keys(res.assetCharts);
         if (!keys.includes(activeChannelTicker)) activeChannelTicker = keys[0];
         document.getElementById("channelAssetTabs").innerHTML = keys.map((t) => {
-          const m = res.assetCharts[t].meta;
-          return `<button class="chart-tab ${t === activeChannelTicker ? "active" : ""}" onclick="selectChannelAsset('${t}')">${m.name}</button>`;
+          const item = res.assetCharts[t];
+          const tfTag = item.timeframe === "daily" ? "일" : "주";
+          return `<button class="chart-tab ${t === activeChannelTicker ? "active" : ""}" onclick="selectChannelAsset('${t}')">${item.meta.name} (${tfTag})</button>`;
         }).join("");
       }
       const ctx = document.getElementById("mainChart").getContext("2d");
@@ -1197,8 +1245,9 @@
         fsAssetWrap.style.display = "flex";
         const keys = Object.keys(lastResult.assetCharts);
         fsAssetWrap.innerHTML = keys.map((t) => {
-          const m = lastResult.assetCharts[t].meta;
-          return `<button class="chart-tab ${t === activeChannelTicker ? "active" : ""}" onclick="selectChannelAsset('${t}')">${m.name}</button>`;
+          const item = lastResult.assetCharts[t];
+          const tfTag = item.timeframe === "daily" ? "일" : "주";
+          return `<button class="chart-tab ${t === activeChannelTicker ? "active" : ""}" onclick="selectChannelAsset('${t}')">${item.meta.name} (${tfTag})</button>`;
         }).join("");
       } else {
         fsAssetWrap.style.display = "none";
@@ -1281,10 +1330,11 @@
     function renderPriceViewer() {
       if (!window.TREND_ETF_DATA) return;
       const ticker = document.getElementById("priceViewerTicker").value || "QQQ";
+      const tf = document.getElementById("priceViewerTf").value || "weekly";
       const count = Number(document.getElementById("priceViewerCount").value) || 60;
       const raw = window.TREND_ETF_DATA[ticker];
       if (!raw) return;
-      const bars = TrendEngine.getBarsForTimeframe(raw, currentConfig.timeframe);
+      const bars = TrendEngine.getBarsForTimeframe(raw, tf);
       const market = raw.market || "US";
       document.getElementById("priceViewerBody").innerHTML = bars.slice(-count).reverse().map((b) => `
         <tr>
@@ -1393,7 +1443,8 @@
       for (let i = 1; i <= 10; i++) {
         const s = slotsCache[i];
         if (s && s.config) {
-          const tfLbl = s.config.timeframe === "daily" ? "일봉" : "주봉";
+          const sumTf = TrendEngine.getSummaryTimeframe(s.config);
+          const tfLbl = sumTf === "daily" ? "일봉" : (sumTf === "mixed" ? "혼합" : "주봉");
           items.push(`
             <div class="slot-item" onclick="selectLoadedSlot(${i})">
               <div>
