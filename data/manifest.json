@@ -25,9 +25,9 @@
     "market": "KR",
     "leverage": 1,
     "filename": "069500_KS.json",
-    "data_count": 4321,
+    "data_count": 4322,
     "start_date": "2007-01-29",
-    "end_date": "2026-12-03"
+    "end_date": "2026-12-04"
   },
   "QLD": {
     "name": "ProShares Ultra QQQ (나스닥100 2X)",
@@ -55,9 +55,9 @@
     "market": "KR",
     "leverage": 2,
     "filename": "122630_KS.json",
-    "data_count": 4099,
+    "data_count": 4100,
     "start_date": "2010-02-22",
-    "end_date": "2026-12-03"
+    "end_date": "2026-12-04"
   },
   "SGOV": {
     "name": "iShares 0-3M Treasury (초단기채 파킹)",
