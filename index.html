@@ -515,10 +515,13 @@
       }
     }
 
-    function updateStartDate(val) {
+    async function updateStartDate(val) {
       if (!val) return;
       localStorage.setItem(LS_START_DATE_KEY, val);
       renderDashboard();
+      try {
+        await fetch(`${GAS_URL}?action=set_start_date&date=${encodeURIComponent(val)}`);
+      } catch (e) {}
     }
 
     function renderDashboard() {
@@ -744,6 +747,11 @@
           if (json.activeSlot && json.activeSlot.config) {
             activeState = json.activeSlot;
             localStorage.setItem(LS_ACTIVE_KEY, JSON.stringify(activeState));
+          }
+          if (json.investStartDate) {
+            localStorage.setItem(LS_START_DATE_KEY, json.investStartDate);
+            const dateEl = document.getElementById("heroStartDate");
+            if (dateEl) dateEl.value = json.investStartDate;
           }
           renderDashboard();
           if (!silent) showToast("동기화 완료");

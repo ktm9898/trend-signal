@@ -104,6 +104,13 @@ function triggerGitHubDataUpdate() {
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || "get_all";
   try {
+    if (action === "set_start_date") {
+      const dateVal = String((e && e.parameter && e.parameter.date) || "").trim();
+      if (dateVal) {
+        PropertiesService.getScriptProperties().setProperty("INVEST_START_DATE", dateVal);
+      }
+      return jsonResponse({ status: "ok", investStartDate: dateVal });
+    }
     if (action === "get_slots") {
       return jsonResponse({ status: "ok", slots: readSlots() });
     }
@@ -112,10 +119,12 @@ function doGet(e) {
     }
     const slots = readSlots();
     const activeSlot = slots.find((s) => s.isActive) || slots[0] || null;
+    const investStartDate = PropertiesService.getScriptProperties().getProperty("INVEST_START_DATE") || "";
     return jsonResponse({
       status: "ok",
       slots,
       activeSlot,
+      investStartDate,
       journal: readJournal(),
     });
   } catch (err) {
@@ -131,6 +140,13 @@ function doPost(e) {
       return jsonResponse({ status: "error", message: "보안 PIN이 일치하지 않습니다." });
     }
 
+    if (body.action === "set_start_date") {
+      const dateVal = String(body.date || "").trim();
+      if (dateVal) {
+        PropertiesService.getScriptProperties().setProperty("INVEST_START_DATE", dateVal);
+      }
+      return jsonResponse({ status: "ok", investStartDate: dateVal });
+    }
     if (body.action === "save_slot") {
       saveSlotRow(body);
       return jsonResponse({ status: "ok", message: "슬롯 저장 완료" });
