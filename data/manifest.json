@@ -7,7 +7,7 @@
     "filename": "QQQ.json",
     "data_count": 6991,
     "start_date": "1999-03-10",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   },
   "SPY": {
     "name": "SPDR S&P 500 ETF (S&P500 1X)",
@@ -17,7 +17,7 @@
     "filename": "SPY.json",
     "data_count": 8533,
     "start_date": "1993-01-29",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   },
   "069500.KS": {
     "name": "KODEX 200 (코스피200 1X)",
@@ -25,9 +25,9 @@
     "market": "KR",
     "leverage": 1,
     "filename": "069500_KS.json",
-    "data_count": 4334,
+    "data_count": 4335,
     "start_date": "2007-01-29",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   },
   "QLD": {
     "name": "ProShares Ultra QQQ (나스닥100 2X)",
@@ -37,7 +37,7 @@
     "filename": "QLD.json",
     "data_count": 5159,
     "start_date": "2006-06-21",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   },
   "SSO": {
     "name": "ProShares Ultra S&P500 (S&P500 2X)",
@@ -47,7 +47,7 @@
     "filename": "SSO.json",
     "data_count": 5159,
     "start_date": "2006-06-21",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   },
   "122630.KS": {
     "name": "KODEX 레버리지 (코스피200 2X)",
@@ -55,9 +55,9 @@
     "market": "KR",
     "leverage": 2,
     "filename": "122630_KS.json",
-    "data_count": 4112,
+    "data_count": 4113,
     "start_date": "2010-02-22",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   },
   "SGOV": {
     "name": "iShares 0-3M Treasury (초단기채 파킹)",
@@ -67,6 +67,6 @@
     "filename": "SGOV.json",
     "data_count": 1650,
     "start_date": "2020-06-01",
-    "end_date": "2026-12-22"
+    "end_date": "2026-12-23"
   }
 }
