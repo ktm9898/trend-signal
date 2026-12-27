@@ -1477,10 +1477,11 @@
         yearPts[yr].push(curve[i]);
       }
 
-      const fmtSignedMoney = (v) => {
-        if (Math.abs(v) < 500) return "0원";
-        const s = v > 0 ? "+" : "-";
-        return `${s}${fmtMoney(Math.abs(v))}`;
+      const fmtWon = (v) => `${Math.round(v).toLocaleString()}원`;
+      const fmtSignedWon = (v) => {
+        const rounded = Math.round(v);
+        if (rounded === 0) return "0원";
+        return `${rounded > 0 ? "+" : ""}${rounded.toLocaleString()}원`;
       };
 
       const rows = [];
@@ -1530,9 +1531,9 @@
               <td>${tradeSummary}</td>
               <td class="${retPct >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtPct(retPct)}</td>
               <td class="text-neg">${fmtPct(maxDdPct, false)}</td>
-              <td style="color:var(--text-sub);">${fmtSignedMoney(yrInterest)}</td>
-              <td class="${yrUnrealized > 500 ? "text-pos" : (yrUnrealized < -500 ? "text-neg" : "")}" style="font-weight:700;">${fmtSignedMoney(yrUnrealized)}</td>
-              <td class="${yrRealized > 500 ? "text-pos" : (yrRealized < -500 ? "text-neg" : "")}" style="font-weight:700;">${fmtSignedMoney(yrRealized)}</td>
+              <td style="color:var(--text-sub);">${fmtSignedWon(yrInterest)}</td>
+              <td class="${yrUnrealized > 0 ? "text-pos" : (yrUnrealized < 0 ? "text-neg" : "")}" style="font-weight:700;">${fmtSignedWon(yrUnrealized)}</td>
+              <td class="${yrRealized > 0 ? "text-pos" : (yrRealized < 0 ? "text-neg" : "")}" style="font-weight:700;">${fmtSignedWon(yrRealized)}</td>
             </tr>
           `);
         } else {
@@ -1551,9 +1552,9 @@
           rows.push(`
             <tr>
               <td class="left" style="font-weight:700;">${yr}년</td>
-              <td>${fmtMoney(startVal)}</td>
-              <td style="font-weight:600;">${fmtMoney(endVal)}</td>
-              <td class="${pnl >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtSignedMoney(pnl)}</td>
+              <td>${fmtWon(startVal)}</td>
+              <td style="font-weight:600;">${fmtWon(endVal)}</td>
+              <td class="${pnl >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtSignedWon(pnl)}</td>
               <td class="${retPct >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtPct(retPct)}</td>
               <td class="text-neg">${fmtPct(maxDd, false)}</td>
               <td>${tradeSummary}</td>
@@ -1576,9 +1577,9 @@
             <td>${trades.length}회 <span style="color:var(--text-muted); font-size:11px;">(${totalWins}승 ${totalLosses}패)</span></td>
             <td class="${res.totalReturnPct >= 0 ? "text-teal" : "text-neg"}">${fmtPct(res.totalReturnPct)}</td>
             <td class="text-neg">${fmtPct(res.mdd, false)}</td>
-            <td style="color:var(--text-sub);">${fmtSignedMoney(totalInt)}</td>
-            <td class="${finalUnrealized > 500 ? "text-pos" : (finalUnrealized < -500 ? "text-neg" : "")}">${fmtSignedMoney(finalUnrealized)}</td>
-            <td class="${totalRealized > 500 ? "text-pos" : (totalRealized < -500 ? "text-neg" : "")}">${fmtSignedMoney(totalRealized)}</td>
+            <td style="color:var(--text-sub);">${fmtSignedWon(totalInt)}</td>
+            <td class="${finalUnrealized > 0 ? "text-pos" : (finalUnrealized < 0 ? "text-neg" : "")}">${fmtSignedWon(finalUnrealized)}</td>
+            <td class="${totalRealized > 0 ? "text-pos" : (totalRealized < 0 ? "text-neg" : "")}">${fmtSignedWon(totalRealized)}</td>
           </tr>
         `);
       } else {
@@ -1586,9 +1587,9 @@
         rows.push(`
           <tr style="background:rgba(13,148,136,0.06); font-weight:800; border-top:2px solid var(--card-border);">
             <td class="left" style="font-weight:800;">전체 (${yearsOrder.length}년)</td>
-            <td>${fmtMoney(res.initialCapital)}</td>
-            <td>${fmtMoney(res.finalValue)}</td>
-            <td class="${totPnl >= 0 ? "text-pos" : "text-neg"}">${fmtSignedMoney(totPnl)}</td>
+            <td>${fmtWon(res.initialCapital)}</td>
+            <td>${fmtWon(res.finalValue)}</td>
+            <td class="${totPnl >= 0 ? "text-pos" : "text-neg"}">${fmtSignedWon(totPnl)}</td>
             <td class="${res.totalReturnPct >= 0 ? "text-teal" : "text-neg"}">${fmtPct(res.totalReturnPct)}</td>
             <td class="text-neg">${fmtPct(res.mdd, false)}</td>
             <td>${trades.length}회 <span style="color:var(--text-muted); font-size:11px;">(${totalWins}승 ${totalLosses}패)</span></td>
