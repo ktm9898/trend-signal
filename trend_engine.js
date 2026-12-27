@@ -878,6 +878,7 @@
     };
     const selectedBHStart = {};
 
+    const isSimple = cfg.compoundingMode === "simple";
     let prevDateStr = null;
 
     for (let t = 0; t < timelineKeys.length; t++) {
@@ -885,10 +886,22 @@
       const dateStr = keyToDate.get(key);
 
       // Accrue cash parking interest for elapsed days
-      if (prevDateStr && cashRate > 0 && cash > 0) {
+      if (prevDateStr && cashRate > 0) {
         const dt = daysBetween(prevDateStr, dateStr);
         if (dt > 0) {
-          cash *= Math.pow(1 + cashRate, dt / 365);
+          if (isSimple) {
+            let curInvestedCost = 0;
+            for (const meta of enabledMetas) {
+              const h = holdings[meta.ticker];
+              if (h) curInvestedCost += h.entryCost;
+            }
+            const idlePrincipal = Math.max(0, initialCapital - curInvestedCost);
+            if (idlePrincipal > 0) {
+              cash += idlePrincipal * (Math.pow(1 + cashRate, dt / 365) - 1);
+            }
+          } else if (cash > 0) {
+            cash *= Math.pow(1 + cashRate, dt / 365);
+          }
         }
       }
       prevDateStr = dateStr;
@@ -974,7 +987,9 @@
             }
           }
 
-          const allocAmount = Math.min(cash, curEquity * targetWeight);
+          const allocAmount = isSimple
+            ? (initialCapital * targetWeight)
+            : Math.min(cash, curEquity * targetWeight);
           if (allocAmount > 1000) {
             const netInvest = allocAmount * (1 - feeRate);
             const shares = netInvest / buyPrice;

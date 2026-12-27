@@ -194,7 +194,7 @@
 
     .config-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 12px;
     }
 
@@ -685,6 +685,13 @@
             <input type="date" id="customEnd" onchange="runSimulation()">
           </div>
           <div class="field">
+            <label>투입방식</label>
+            <select id="compoundingMode" onchange="runSimulation()">
+              <option value="compound" selected>복리 (누적)</option>
+              <option value="simple">단리 (정액)</option>
+            </select>
+          </div>
+          <div class="field">
             <label>초기금 (만원)</label>
             <input type="number" id="initialCapitalMan" value="10000" min="100" step="100" onchange="runSimulation()">
           </div>
@@ -1034,6 +1041,7 @@
       });
       cloned.timeframe = TrendEngine.getSummaryTimeframe(cloned);
       currentConfig = cloned;
+      document.getElementById("compoundingMode").value = cloned.compoundingMode === "simple" ? "simple" : "compound";
       document.getElementById("initialCapitalMan").value = Math.round((cloned.initialCapital || 100000000) / 10000);
       document.getElementById("cashRate").value = cloned.cashRate ?? 3.0;
       document.getElementById("feePct").value = cloned.feePct ?? 0.1;
@@ -1041,6 +1049,7 @@
     }
 
     function readFormIntoConfig() {
+      currentConfig.compoundingMode = document.getElementById("compoundingMode").value === "simple" ? "simple" : "compound";
       currentConfig.initialCapital = Math.max(100, Number(document.getElementById("initialCapitalMan").value) || 10000) * 10000;
       currentConfig.cashRate = Number(document.getElementById("cashRate").value) || 0;
       currentConfig.feePct = Number(document.getElementById("feePct").value) || 0;
