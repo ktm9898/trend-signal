@@ -879,6 +879,7 @@
     const selectedBHStart = {};
 
     const isSimple = cfg.compoundingMode === "simple";
+    let cumInterest = 0;
     let prevDateStr = null;
 
     for (let t = 0; t < timelineKeys.length; t++) {
@@ -897,10 +898,14 @@
             }
             const idlePrincipal = Math.max(0, initialCapital - curInvestedCost);
             if (idlePrincipal > 0) {
-              cash += idlePrincipal * (Math.pow(1 + cashRate, dt / 365) - 1);
+              const inc = idlePrincipal * (Math.pow(1 + cashRate, dt / 365) - 1);
+              cash += inc;
+              cumInterest += inc;
             }
           } else if (cash > 0) {
-            cash *= Math.pow(1 + cashRate, dt / 365);
+            const inc = cash * (Math.pow(1 + cashRate, dt / 365) - 1);
+            cash += inc;
+            cumInterest += inc;
           }
         }
       }
@@ -1006,11 +1011,14 @@
 
       // End-of-bar valuation
       let investedVal = 0;
+      let unrealizedPnl = 0;
       let activeCount = 0;
       for (const meta of enabledMetas) {
         const h = holdings[meta.ticker];
         if (h && lastPrice[meta.ticker]) {
-          investedVal += h.shares * lastPrice[meta.ticker];
+          const mv = h.shares * lastPrice[meta.ticker];
+          investedVal += mv;
+          unrealizedPnl += (mv * (1 - feeRate)) - h.entryCost;
           activeCount++;
         }
       }
@@ -1022,7 +1030,13 @@
       const dd = peakEquity > 0 ? ((totalVal / peakEquity) - 1) * 100 : 0;
       if (dd < maxDrawdown) maxDrawdown = dd;
 
-      equityCurve.push({ date: dateStr, value: totalVal, investedPct: totalVal > 0 ? (investedVal / totalVal) * 100 : 0 });
+      equityCurve.push({
+        date: dateStr,
+        value: totalVal,
+        investedPct: totalVal > 0 ? (investedVal / totalVal) * 100 : 0,
+        unrealizedPnl,
+        cumInterest,
+      });
       drawdownCurve.push({ date: dateStr, dd });
 
       // Benchmarks
