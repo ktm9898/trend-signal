@@ -1451,17 +1451,18 @@
              </tr>`
           : `<tr>
                <th class="left">연도</th>
-               <th>기초자산</th>
-               <th>기말자산</th>
-               <th>연간손익</th>
+               <th>청산(승/패)</th>
                <th>수익률</th>
                <th>MDD</th>
-               <th>청산(승/패)</th>
+               <th>파킹이자</th>
+               <th>기초자산</th>
+               <th>기말자산</th>
+               <th>실현손익</th>
              </tr>`;
       }
 
       if (curve.length === 0) {
-        body.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">연간 데이터 없음</td></tr>`;
+        body.innerHTML = `<tr><td colspan="${isSimple ? 7 : 8}" style="text-align:center; padding:24px; color:var(--text-muted);">연간 데이터 없음</td></tr>`;
         return;
       }
 
@@ -1509,6 +1510,11 @@
           ? `${yrTrades.length}회 <span style="color:var(--text-muted); font-size:11px;">(${wins}승 ${losses}패)</span>`
           : `<span style="color:var(--text-muted);">0회</span>`;
 
+        const yrInterest = (lastPt.cumInterest || 0) - prevCumInt;
+        const yrUnrealized = lastPt.unrealizedPnl || 0;
+        const yrRealized = yrTrades.reduce((acc, t) => acc + (Number(t.profit) || 0), 0);
+        totalRealized += yrRealized;
+
         if (isSimple) {
           // Simple fixed-amount mode: returns & MDD measured against fixed principal (initCap)
           const retPct = initCap > 0 ? (pnl / initCap) * 100 : 0;
@@ -1519,11 +1525,6 @@
             const ddPct = initCap > 0 ? ((p.value - peak) / initCap) * 100 : 0;
             if (ddPct < maxDdPct) maxDdPct = ddPct;
           }
-
-          const yrInterest = (lastPt.cumInterest || 0) - prevCumInt;
-          const yrUnrealized = lastPt.unrealizedPnl || 0;
-          const yrRealized = yrTrades.reduce((acc, t) => acc + (Number(t.profit) || 0), 0);
-          totalRealized += yrRealized;
 
           rows.push(`
             <tr>
@@ -1537,7 +1538,7 @@
             </tr>
           `);
         } else {
-          // Compound mode: traditional start/end equity
+          // Compound mode: consistent order with 기초자산 / 기말자산 / 실현손익
           const retPct = startVal > 0 ? (pnl / startVal) * 100 : 0;
           let peak = startVal;
           let maxDd = 0;
@@ -1552,12 +1553,13 @@
           rows.push(`
             <tr>
               <td class="left" style="font-weight:700;">${yr}년</td>
-              <td>${fmtWon(startVal)}</td>
-              <td style="font-weight:600;">${fmtWon(endVal)}</td>
-              <td class="${pnl >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtSignedWon(pnl)}</td>
+              <td>${tradeSummary}</td>
               <td class="${retPct >= 0 ? "text-pos" : "text-neg"}" style="font-weight:700;">${fmtPct(retPct)}</td>
               <td class="text-neg">${fmtPct(maxDd, false)}</td>
-              <td>${tradeSummary}</td>
+              <td style="color:var(--text-sub);">${fmtSignedWon(yrInterest)}</td>
+              <td>${fmtWon(startVal)}</td>
+              <td style="font-weight:600;">${fmtWon(endVal)}</td>
+              <td class="${yrRealized > 0 ? "text-pos" : (yrRealized < 0 ? "text-neg" : "")}" style="font-weight:700;">${fmtSignedWon(yrRealized)}</td>
             </tr>
           `);
         }
@@ -1568,9 +1570,9 @@
 
       // Total summary footer row
       const lastPtAll = curve[curve.length - 1];
+      const finalUnrealized = lastPtAll.unrealizedPnl || 0;
+      const totalInt = lastPtAll.cumInterest || 0;
       if (isSimple) {
-        const finalUnrealized = lastPtAll.unrealizedPnl || 0;
-        const totalInt = lastPtAll.cumInterest || 0;
         rows.push(`
           <tr style="background:rgba(13,148,136,0.06); font-weight:800; border-top:2px solid var(--card-border);">
             <td class="left" style="font-weight:800;">전체 (${yearsOrder.length}년)</td>
@@ -1583,16 +1585,16 @@
           </tr>
         `);
       } else {
-        const totPnl = res.finalValue - res.initialCapital;
         rows.push(`
           <tr style="background:rgba(13,148,136,0.06); font-weight:800; border-top:2px solid var(--card-border);">
             <td class="left" style="font-weight:800;">전체 (${yearsOrder.length}년)</td>
-            <td>${fmtWon(res.initialCapital)}</td>
-            <td>${fmtWon(res.finalValue)}</td>
-            <td class="${totPnl >= 0 ? "text-pos" : "text-neg"}">${fmtSignedWon(totPnl)}</td>
+            <td>${trades.length}회 <span style="color:var(--text-muted); font-size:11px;">(${totalWins}승 ${totalLosses}패)</span></td>
             <td class="${res.totalReturnPct >= 0 ? "text-teal" : "text-neg"}">${fmtPct(res.totalReturnPct)}</td>
             <td class="text-neg">${fmtPct(res.mdd, false)}</td>
-            <td>${trades.length}회 <span style="color:var(--text-muted); font-size:11px;">(${totalWins}승 ${totalLosses}패)</span></td>
+            <td style="color:var(--text-sub);">${fmtSignedWon(totalInt)}</td>
+            <td>${fmtWon(res.initialCapital)}</td>
+            <td>${fmtWon(res.finalValue)}</td>
+            <td class="${totalRealized > 0 ? "text-pos" : (totalRealized < 0 ? "text-neg" : "")}">${fmtSignedWon(totalRealized)}</td>
           </tr>
         `);
       }
