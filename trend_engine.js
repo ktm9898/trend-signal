@@ -142,7 +142,7 @@
       atrPeriod: 14,
       atrMult: 2.0,
       breakoutBasis: "close",
-      intradayStop: true,
+      intradayStop: false,
       useChandelier: true,
       chandelierMult: 2.5,
       chandelierActivatePct: 15,
@@ -196,7 +196,7 @@
       atrPeriod: 14,
       atrMult: 2.0,
       breakoutBasis: "close",
-      intradayStop: true,
+      intradayStop: false,
       useChandelier: true,
       chandelierMult: 2.5,
       chandelierActivatePct: 15,
@@ -941,7 +941,8 @@
           if (!ad.cfg.use2x && st.execPrice > 0) {
             sellPrice = st.execPrice;
           } else if (ad.cfg.use2x && eb) {
-            sellPrice = st.action === "EXIT" ? eb.open : eb.close;
+            const isOpenExec = st.action === "EXIT" || !ad.cfg.intradayStop;
+            sellPrice = isOpenExec ? eb.open : eb.close;
           }
           const proceeds = h.shares * sellPrice * (1 - feeRate);
           const retPct = ((proceeds / h.entryCost) - 1) * 100;
