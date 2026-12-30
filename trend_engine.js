@@ -571,7 +571,7 @@
   /**
    * Build live signal snapshot for a single asset
    */
-  function buildLiveSnapshot(assetMeta, bars, assetCfg, globalCfg) {
+  function buildLiveSnapshot(assetMeta, bars, assetCfg, globalCfg, execBars) {
     const ac = resolveAssetConfig(assetCfg, globalCfg);
     const res = runAssetSignals(bars, ac, globalCfg);
     const len = res.states.length;
@@ -598,22 +598,29 @@
       if (v < nextDonchianLow) nextDonchianLow = v;
     }
 
-    let status = "CASH";
-    const latestSig = last.pendingAction || last.action;
-    if (latestSig === "BUY") status = "BUY";
-    else if (latestSig === "STOP") status = "STOP";
-    else if (latestSig === "CHANDELIER") status = "CHANDELIER";
-    else if (latestSig === "EXIT") status = "EXIT";
-    else if (last.inPos) status = "HOLD";
+    let status = last.inPos ? "HOLD" : "CASH";
+    const pendingSig = last.pendingAction;
+    if (pendingSig === "BUY") status = "BUY";
+    else if (pendingSig === "STOP") status = "STOP";
+    else if (pendingSig === "CHANDELIER") status = "CHANDELIER";
+    else if (pendingSig === "EXIT") status = "EXIT";
 
     const currentPrice = last.close;
     const changePct = prev.close > 0 ? ((currentPrice / prev.close) - 1) * 100 : 0;
-    const breakoutLine = last.donchianHigh || nextDonchianHigh;
-    const distToBreakoutPct = breakoutLine > 0 ? ((breakoutLine / currentPrice) - 1) * 100 : 0;
+    const breakoutLine = isFinite(nextDonchianHigh) && nextDonchianHigh > 0 ? nextDonchianHigh : last.donchianHigh;
+    const distToBreakoutPct = breakoutLine > 0 && currentPrice > 0 ? ((breakoutLine / currentPrice) - 1) * 100 : 0;
 
-    // Effective stop line (if holding: activeStopLine; if cash: projected 2ATR stop if entering now)
+    // Effective stop line for the upcoming session (if holding: max of initialStop, nextDonchianLow, chandelierStop)
     const projectedStop = last.atr != null ? Math.max(0, currentPrice - atrMult * last.atr) : nextDonchianLow;
-    const effectiveStop = last.inPos ? last.activeStopLine : Math.max(nextDonchianLow, projectedStop);
+    let liveActiveStop = last.activeStopLine;
+    if (last.inPos) {
+      const cands = [];
+      if (last.initialStop != null) cands.push(last.initialStop);
+      if (isFinite(nextDonchianLow)) cands.push(nextDonchianLow);
+      if (last.chandelierStop != null) cands.push(last.chandelierStop);
+      if (cands.length > 0) liveActiveStop = Math.max.apply(null, cands);
+    }
+    const effectiveStop = last.inPos ? liveActiveStop : Math.max(isFinite(nextDonchianLow) ? nextDonchianLow : 0, projectedStop);
     const distToStopPct = currentPrice > 0 && effectiveStop > 0 ? ((effectiveStop / currentPrice) - 1) * 100 : 0;
 
     // Channel gauge position (0% = lower line, 100% = upper breakout line)
@@ -625,6 +632,21 @@
     }
 
     const unrealizedPct = last.inPos && last.entryPrice > 0 ? ((currentPrice / last.entryPrice) - 1) * 100 : 0;
+
+    // Execution ticker (e.g. QLD when use2x=true) open position prices for accurate history table display
+    let execEntryPrice = last.entryPrice;
+    let execCurrentPrice = currentPrice;
+    let execUnrealizedPct = unrealizedPct;
+    if (ac.use2x && Array.isArray(execBars) && execBars.length > 0) {
+      execCurrentPrice = execBars[execBars.length - 1].close;
+      if (last.inPos && last.entryDate) {
+        const entryBar = execBars.find((eb) => eb.date === last.entryDate || (ac.timeframe === "weekly" && eb.startDate === last.entryDate));
+        if (entryBar && entryBar.open > 0) {
+          execEntryPrice = entryBar.open;
+          execUnrealizedPct = ((execCurrentPrice / execEntryPrice) - 1) * 100;
+        }
+      }
+    }
 
     return {
       ticker: assetMeta.ticker,
@@ -645,6 +667,8 @@
       useChandelier: ac.useChandelier,
       use2x: ac.use2x,
       status,
+      pendingAction: last.pendingAction,
+      lastAction: last.action,
       inPos: last.inPos,
       latestDate: last.date,
       isPartialWeek: !!lastBar.isPartial,
@@ -663,6 +687,9 @@
       entryDate: last.entryDate,
       entryPrice: last.entryPrice,
       unrealizedPct,
+      execEntryPrice,
+      execCurrentPrice,
+      execUnrealizedPct,
       holdingBars: last.holdingBars,
       initialStop: last.initialStop,
       chandelierStop: last.chandelierStop,
@@ -1171,7 +1198,9 @@
       if (!raw || !raw.candles) continue;
       const aCfg = resolveAssetConfig(cfg.assets && cfg.assets[meta.ticker], cfg);
       const bars = getBarsForTimeframe(raw, aCfg.timeframe);
-      const snap = buildLiveSnapshot(meta, bars, aCfg, cfg);
+      const execRaw = aCfg.use2x ? rawDataMap[meta.pair2x] : null;
+      const execBars = execRaw && execRaw.candles ? getBarsForTimeframe(execRaw, aCfg.timeframe) : null;
+      const snap = buildLiveSnapshot(meta, bars, aCfg, cfg, execBars);
       if (snap) snapshots.push(snap);
     }
 

@@ -1151,7 +1151,7 @@
 
       document.getElementById("kpiTrades").textContent = `${res.totalTrades}회`;
       const ex = res.exitReasonCounts;
-      document.getElementById("kpiExitBreakdown").textContent = `이탈 ${ex.EXIT || 0} · 2ATR ${ex.STOP || 0} · 샹들 ${ex.CHANDELIER || 0}`;
+      document.getElementById("kpiExitBreakdown").textContent = `이탈 ${ex.EXIT || 0} · 손절 ${ex.STOP || 0} · 샹들 ${ex.CHANDELIER || 0}`;
     }
 
     function downsampleIndices(len, maxPoints = 320) {
@@ -1415,7 +1415,7 @@
       body.innerHTML = list.map((tr) => {
         const market = tr.ticker.endsWith(".KS") ? "KR" : "US";
         const badgeCls = tr.reason === "STOP" ? "badge-stop" : (tr.reason === "CHANDELIER" ? "badge-chan" : "badge-exit");
-        const reasonLbl = tr.reason === "STOP" ? "2ATR 손절" : (tr.reason === "CHANDELIER" ? "샹들리에" : "신저가 이탈");
+        const reasonLbl = tr.reason === "STOP" ? "ATR 손절" : (tr.reason === "CHANDELIER" ? "샹들리에" : "신저가 이탈");
         return `
           <tr>
             <td class="left" style="font-weight:700;">${tr.name} <span style="color:var(--text-muted); font-size:11px;">(${tr.execTicker})</span></td>

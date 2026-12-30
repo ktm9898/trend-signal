@@ -504,12 +504,12 @@
       return (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
     }
 
-    function statusLabel(st) {
+    function statusLabel(st, atrMult) {
       switch (st) {
         case "BUY": return "신규 매수";
         case "HOLD": return "보유 중";
         case "EXIT": return "신저가 이탈";
-        case "STOP": return "2ATR 손절";
+        case "STOP": return atrMult ? `${atrMult}ATR 손절` : "ATR 손절";
         case "CHANDELIER": return "샹들리에";
         default: return "현금 대기";
       }
@@ -584,7 +584,7 @@
                 <h3><span style="color:${s.color};">●</span> ${s.name}</h3>
                 <div class="sub">${s.etfLabel} (${s.execTicker}) · ${tfLbl} · ${s.entryN}${unit}/${s.exitM}${unit}</div>
               </div>
-              <span class="status-badge sb-${s.status}">${statusLabel(s.status)}</span>
+              <span class="status-badge sb-${s.status}">${statusLabel(s.status, s.atrMult)}</span>
             </div>
 
             <div class="price-row">
@@ -639,16 +639,16 @@
           badgeCls: "sb-HOLD",
           entryDate: s.entryDate,
           exitDate: "-",
-          entryPrice: s.entryPrice,
-          exitPrice: s.currentPrice,
-          returnPct: s.unrealizedPct,
+          entryPrice: s.execEntryPrice ?? s.entryPrice,
+          exitPrice: s.execCurrentPrice ?? s.currentPrice,
+          returnPct: s.execUnrealizedPct ?? s.unrealizedPct,
           market: s.market,
         });
       });
 
       if (simRes && Array.isArray(simRes.trades)) {
         [...simRes.trades].reverse().forEach((tr) => {
-          const reasonLbl = tr.reason === "STOP" ? "2ATR 손절" : (tr.reason === "CHANDELIER" ? "샹들리에" : "신저가 이탈");
+          const reasonLbl = tr.reason === "STOP" ? "ATR 손절" : (tr.reason === "CHANDELIER" ? "샹들리에" : "신저가 이탈");
           const badgeCls = tr.reason === "STOP" ? "sb-STOP" : (tr.reason === "CHANDELIER" ? "sb-CHANDELIER" : "sb-EXIT");
           rows.push({
             name: tr.name,
